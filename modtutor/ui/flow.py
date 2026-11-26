@@ -50,13 +50,13 @@ class Bubble(QFrame):
     focused = Signal(str)
 
     def __init__(self, key: str, title: str, editor: QWidget, rule: str = "",
-                 flyout: str = "", parent=None):
+                 flyout: str = "", width: int = 220, parent=None):
         super().__init__(parent)
         self.key = key
         self.editor = editor
         self.setObjectName("bubble")
         self.setProperty("state", "normal")
-        self.setFixedWidth(220)
+        self.setFixedWidth(width)
         top = QHBoxLayout()
         top.setContentsMargins(0, 0, 0, 0)
         self.title = QLabel(title)
@@ -96,7 +96,13 @@ class Bubble(QFrame):
 
     def fit_height(self) -> None:
         """Grow or shrink to fit wrapped text (the rule and any error)."""
-        self.setFixedHeight(self.layout().totalHeightForWidth(self.width()))
+        lay = self.layout()
+        lay.activate()
+        # Wrapped text needs height-for-width; lists and buttons need the size hint.
+        # Either can come back short on its own, so take the larger.
+        h = max(lay.totalHeightForWidth(self.width()), lay.totalSizeHint().height(),
+                lay.totalMinimumSize().height())
+        self.setFixedHeight(h)
 
     def set_active(self, active: bool) -> None:
         if self.property("state") == "error":
@@ -144,6 +150,8 @@ class Diamond(QGraphicsObject):
         self.notes.setPos(self.SIZE / 2 - holder.width() / 2, self.SIZE + 8)
         self._watch = _FocusWatcher(lambda: self.focused.emit(self.key))
         choice.installEventFilter(self._watch)
+        for child in choice.findChildren(QWidget):
+            child.installEventFilter(self._watch)
 
     def width(self) -> float:
         return max(self.SIZE, self.notes.size().width())

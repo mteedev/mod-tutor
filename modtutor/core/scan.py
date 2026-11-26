@@ -44,6 +44,7 @@ class Item:
     source: str                  # which layer it came from (mod or base game)
     notes: list = field(default_factory=list)
     problems: list = field(default_factory=list)
+    display_name: Optional[str] = None   # the name in the player's language, from locale.scs
 
 
 @dataclass
@@ -84,7 +85,8 @@ class TruckProfile:
                  f"{len(self.accessories)} accessories ({likely} likely paintable, {check} to check), "
                  f"{len(self.paint_jobs)} paint jobs"]
         for c in self.cabins:
-            lines.append(f"  cabin  {c.unit:40} {c.name!r}  [{c.source}]")
+            shown = f"{c.display_name!r} ({c.name})" if c.display_name else repr(c.name)
+            lines.append(f"  cabin  {c.unit:40} {shown}  [{c.source}]")
         for p in self.paint_jobs:
             lines.append(f"  paint  {p.unit:40} {p.name!r} -> {', '.join(p.suitable_for) or 'any cabin'}")
         for prob in self.problems:
@@ -229,8 +231,15 @@ def merge_profiles(stock: TruckProfile, mod: TruckProfile) -> TruckProfile:
     return merged
 
 
+def apply_locale(profile: "TruckProfile", locale) -> None:
+    """Fill display_name on every item whose name is a @@locale@@ key the locale knows."""
+    for group in (profile.cabins, profile.chassis, profile.accessories, profile.paint_jobs):
+        for item in group:
+            item.display_name = locale.name(item.name) or item.display_name
+
+
 def scan_source(path: str, game: Optional[str] = None, name: Optional[str] = None,
-                under: tuple = ()) -> list:
+                under: tuple = (), locale=None) -> list:
     """Profile every truck in one mod or game archive (folder, ZIP or HashFS).
 
     `under` lists base-game archives (such as def.scs) laid underneath, so files the
@@ -244,6 +253,10 @@ def scan_source(path: str, game: Optional[str] = None, name: Optional[str] = Non
     trucks = find_trucks(LayeredFS([top]))
     fs = LayeredFS(lower + [top])
     try:
-        return [scan_truck(fs, t, game) for t in trucks]
+        profiles = [scan_truck(fs, t, game) for t in trucks]
     finally:
         fs.close()
+    if locale is not None:
+        for prof in profiles:
+            apply_locale(prof, locale)
+    return profiles

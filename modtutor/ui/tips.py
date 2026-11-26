@@ -41,3 +41,53 @@ TIPS = {
         "why": "Company skins keep their brand color. Most other skins let players choose.",
     },
 }
+
+TIPS.update({
+    "game": {
+        "booster": "Pick the game first. ATS and ETS2 have different trucks, folders and "
+                   "settings, so everything after this depends on it.",
+        "flyout": "<b>Why first?</b> The truck list, the folder paths and the mod's "
+                  "settings all change with the game.<br><br>Mod Tutor remembers your last "
+                  "choice. Changing it clears the truck and cabins.",
+    },
+    "source": {
+        "booster": "Most skinners paint the trucks that come with the game. Mod trucks "
+                   "work too: Mod Tutor reads them without unpacking anything.",
+        "flyout": "<b>Stock:</b> trucks from the game and its DLCs, ready to pick.<br>"
+                  "<b>Mod:</b> scan a truck mod's .scs, .zip or folder. Locked mods work "
+                  "too, as far as they openly allow.",
+        "why": "Most skinners paint stock trucks. No game install needed.",
+    },
+    "truck": {
+        "booster": "Behind every truck is a short code like peterbilt.579. The paint job's "
+                   "name and folder are built from it.",
+        "flyout": "<b>Type to search</b>, for example \"pete\".<br><br>"
+                  "The code under the hood (the <i>token</i>) is what goes in the files. "
+                  "SCS spells International as <code>intnational</code>, so never type "
+                  "tokens by hand.",
+    },
+    "cabins": {
+        "booster": "Tick every cab your template covers. The paint job only shows up in "
+                   "the shop for the cabs you tick.",
+        "flyout": "<b>One skin, several cabs?</b> Yes, when the cabs share a template "
+                  "layout. SCS does it too: its Peterbilt 579 skins cover both sleepers "
+                  "at once, while the Day Cab gets its own.<br><br>"
+                  "Each tick becomes a <code>suitable_for</code> line.",
+    },
+    "skin": {
+        "booster": "SCS ships its own skins at 2048 x 2048. 4096 gives finer detail at "
+                   "about four times the file size.",
+        "flyout": "<b>Square, and a power of two:</b> 1024, 2048 or 4096.<br><br>"
+                  "Transparent areas show the player's base color on artwork skins. "
+                  "Your PNG isn't copied anywhere until you build.",
+    },
+    "altuv": {
+        "booster": "Templates are drawn for one of two UV layouts. The setting must match "
+                   "the template you painted on, or the skin lands in the wrong places.",
+        "flyout": "<b>UV layout</b> = how the flat picture wraps around the 3D truck.<br>"
+                  "Some trucks have a second, mirrored layout so one side doesn't show "
+                  "lettering backwards.<br><br>The template's readme or name usually "
+                  "says which one it uses.",
+        "why": "It depends on the template you painted on. Check the template's readme.",
+    },
+})

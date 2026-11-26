@@ -39,11 +39,23 @@ def build_style(dark: bool) -> str:
 #stage[current="true"] {{ background: {c['accent']}; color: #ffffff;
                           border-radius: 6px; padding: 2px 8px; }}
 #stage {{ padding: 2px 8px; color: {c['muted']}; }}
+#gameButton {{ border: 2px solid {c['field_line']}; border-radius: 10px; padding: 6px 14px;
+              font-weight: bold; }}
+#gameButton:checked {{ background: {c['accent']}; color: #ffffff; border-color: {c['accent']}; }}
+#bubble QListWidget {{ border: 1px solid {c['field_line']}; border-radius: 6px;
+                      background: {c['field']}; color: {c['field_text']}; }}
+#bubble QListWidget::indicator {{ width: 14px; height: 14px; border-radius: 3px;
+                                 border: 1px solid {c['field_line']}; background: {c['field']}; }}
+#bubble QListWidget::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; }}
+#skinThumb {{ border: 1px dashed {c['field_line']}; border-radius: 6px; color: {c['muted']}; }}
+#status[state="error"] {{ color: {ERROR_COLOR}; font-weight: bold; }}
+#disclaimer {{ color: {c['muted']}; font-size: 11px; }}
 """
 
 
 def settings() -> QSettings:
-    return QSettings("Nerdy Pappy", "Mod Tutor")
+    """Mod Tutor's settings file (an .ini on every platform, so tests can redirect it)."""
+    return QSettings(QSettings.IniFormat, QSettings.UserScope, "Nerdy Pappy", "Mod Tutor")
 
 
 def saved_theme() -> str:

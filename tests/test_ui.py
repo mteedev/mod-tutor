@@ -11,7 +11,8 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication
 
-from modtutor.ui.app import MARKERS, MainWindow, NameItStage, sample_spec
+from modtutor.ui.app import DISCLAIMER, MARKERS, MainWindow
+from modtutor.ui.stages import NameItStage, Project, SkinStage, TruckStage
 from modtutor.ui.theme import apply_theme, build_style, is_dark, saved_theme
 from modtutor.ui.tips import TIPS
 
@@ -32,8 +33,16 @@ def private_settings(tmp_path):
 
 
 @pytest.fixture
-def stage(app):
-    return NameItStage(sample_spec())
+def project(app):
+    p = Project()
+    p.spec.truck, p.spec.cabins = "peterbilt.389", ["legacy.peterbilt.389.cabin"]
+    p.spec.id, p.spec.name = "widewhite", "Wide White Stripe"
+    return p
+
+
+@pytest.fixture
+def stage(project):
+    return NameItStage(project)
 
 
 def test_every_field_has_its_teaching_text():
@@ -63,7 +72,8 @@ def test_name_rules(stage):
     stage.name_edit.setText('Say "hi"')
     assert "double quotes" in stage.flow.node("name").error.text()
     stage.name_edit.setText("")
-    assert "Give the paint job a name" in stage.flow.node("name").error.text()
+    assert stage.flow.node("name").error.text() == ""        # no nagging while typing
+    assert "Give the paint job a name" in stage.check()      # but Next says why
 
 
 def test_focus_moves_highlight_and_booster(stage):

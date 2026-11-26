@@ -33,8 +33,17 @@ def ask_game() -> str:
 
 def cmd_scan(args) -> int:
     game = args.game or ask_game()
+    locale = None
+    if args.locale:
+        from modtutor.core.locale import load_locale
+        try:
+            locale = load_locale(args.locale, args.lang)
+        except (OSError, ValueError, LockedArchive, UnsupportedSource) as exc:
+            print(f"Stopped: couldn't read the locale file: {exc}")
+            return 2
     try:
-        profiles = scan_source(args.mod, game=game, under=tuple(args.with_ or ()))
+        profiles = scan_source(args.mod, game=game, under=tuple(args.with_ or ()),
+                               locale=locale)
     except (LockedArchive, UnsupportedSource) as exc:
         print(f"Stopped: {exc}")
         return 2
@@ -42,6 +51,10 @@ def cmd_scan(args) -> int:
         print("No trucks found under /def/vehicle/truck/.")
         return 1
     for prof in profiles:
+        if args.out and not prof.cabins:
+            print(f"skipped {prof.truck}: no cabs in this archive (paint jobs or parts for a "
+                  f"truck defined elsewhere), so nothing saved")
+            continue
         print(prof.summary())
         if args.out:
             os.makedirs(args.out, exist_ok=True)
@@ -143,6 +156,8 @@ def main(argv=None) -> int:
     scan.add_argument("mod", help="mod folder, .zip or .scs")
     scan.add_argument("--game", choices=GAMES, help="which game the mod is for")
     scan.add_argument("--out", help="folder to write profile JSON files into")
+    scan.add_argument("--locale", help="SCS locale.scs, for the names players see (e.g. Day Cab)")
+    scan.add_argument("--lang", default="en_us", help="locale language folder (default en_us)")
     scan.add_argument("--with", dest="with_", action="append", metavar="ARCHIVE",
                       help="base-game archive to lay underneath, e.g. def.scs (repeatable)")
     scan.set_defaults(func=cmd_scan)
