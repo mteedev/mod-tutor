@@ -9,6 +9,7 @@ scan: profiles every truck in a mod (folder, ZIP-style .scs/.zip, or HashFS
 .scs). If --game is left off, you're asked once.
 paintjob: builds a paint job mod from a finished skin and explains every file.
 masktest: makes a test skin for learning what each color-mask picker controls.
+gui: opens the Mod Tutor window (needs PySide6: pip install PySide6-Essentials).
 """
 import argparse
 import json
@@ -126,6 +127,15 @@ def cmd_masktest(args) -> int:
     return 0
 
 
+def cmd_gui(args) -> int:
+    try:
+        from modtutor.ui.app import run
+    except ImportError:
+        print("The window needs PySide6. Install it with:  pip install PySide6-Essentials")
+        return 2
+    return run([sys.argv[0]])
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="modtutor", description="Mod Tutor")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -184,6 +194,9 @@ def main(argv=None) -> int:
     mt.add_argument("--size", type=int, default=4096)
     mt.add_argument("--repeats", type=int, default=4, help="how many times the bands repeat")
     mt.set_defaults(func=cmd_masktest)
+
+    gui = sub.add_parser("gui", help="open the Mod Tutor window")
+    gui.set_defaults(func=cmd_gui)
     args = parser.parse_args(argv)
     return args.func(args)
 
