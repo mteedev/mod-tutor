@@ -58,7 +58,7 @@ def test_layers_merge_listings_and_top_layer_wins(tmp_path):
         '\tsound: "/def/vehicle/truck/example.hauler/sound/loud.sii"\n')
     fs = LayeredFS([FolderSource(BASE, "base"), FolderSource(str(mod_copy), "mod")])
     _sub, files = fs.list_dir(CABIN_DIR)
-    assert files == ["sound.sui", "std.sii", "tall.sii"]      # merged from both layers
+    assert files == ["sound.sui", "std.sii", "tall.sii", "tall_drp.sii"]   # merged from both layers
     data, src = fs.read(CABIN_DIR + "/sound.sui")
     assert src == "mod" and b"loud" in data                    # highest layer wins
     assert fs.which(CABIN_DIR + "/sound.sui") == ["mod", "base"]

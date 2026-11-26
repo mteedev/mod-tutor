@@ -1,0 +1,9 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+accessory_chassis_data : 6x4_tall.example.hauler.chassis
+{
+	name: "6x4 Tall Frame"
+	price: 12000
+}
+}

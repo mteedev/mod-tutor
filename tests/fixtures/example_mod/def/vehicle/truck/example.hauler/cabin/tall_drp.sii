@@ -1,0 +1,9 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+accessory_cabin_data : tall_d.example.hauler.cabin
+{
+	name: "Tall Sleeper Drop"
+	price: 38000
+}
+}
