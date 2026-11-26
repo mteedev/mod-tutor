@@ -5,6 +5,7 @@ description = "Mod Tutor: build ATS/ETS2 mods and learn how they're made by hand
 authors = [{ name = "Nerdy Pappy" }]
 requires-python = ">=3.10"
 license = { text = "GPL-2.0-only" }
+dependencies = ["Pillow>=10"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
