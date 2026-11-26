@@ -34,7 +34,7 @@ def ask_game() -> str:
 def cmd_scan(args) -> int:
     game = args.game or ask_game()
     try:
-        profiles = scan_source(args.mod, game=game)
+        profiles = scan_source(args.mod, game=game, under=tuple(args.with_ or ()))
     except (LockedArchive, UnsupportedSource) as exc:
         print(f"Stopped: {exc}")
         return 2
@@ -143,6 +143,8 @@ def main(argv=None) -> int:
     scan.add_argument("mod", help="mod folder, .zip or .scs")
     scan.add_argument("--game", choices=GAMES, help="which game the mod is for")
     scan.add_argument("--out", help="folder to write profile JSON files into")
+    scan.add_argument("--with", dest="with_", action="append", metavar="ARCHIVE",
+                      help="base-game archive to lay underneath, e.g. def.scs (repeatable)")
     scan.set_defaults(func=cmd_scan)
 
     pj = sub.add_parser("paintjob", help="build a paint job mod from a finished skin PNG")

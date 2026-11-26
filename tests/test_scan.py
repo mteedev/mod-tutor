@@ -122,3 +122,19 @@ def test_cli_without_game_and_no_terminal_says_how(monkeypatch):
     monkeypatch.setattr("sys.stdin.isatty", lambda: False)
     with pytest.raises(SystemExit, match="--game ats"):
         main(["scan", MOD])
+
+
+def test_scan_with_base_layer_resolves_includes():
+    """--with lays a base-game archive underneath so @includes from it resolve."""
+    def all_notes(prof):
+        return [n for c in prof.cabins for n in c.notes]
+    alone = scan_source(MOD, game="ats")[0]
+    layered = scan_source(MOD, game="ats", under=(BASE,))[0]
+    assert any("sound.sui" in n for n in all_notes(alone))
+    assert not any("sound.sui" in n for n in all_notes(layered))
+    assert [p.truck for p in scan_source(MOD, game="ats", under=(BASE,))] == [TOKEN]
+
+
+def test_cli_scan_with(capsys):
+    assert main(["scan", MOD, "--game", "ats", "--with", BASE]) == 0
+    assert TOKEN in capsys.readouterr().out

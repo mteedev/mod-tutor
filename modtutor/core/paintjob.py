@@ -202,8 +202,9 @@ def check_spec(spec: PaintJobSpec, profile: Optional[dict] = None) -> list:
     if spec.mode == "colormask" and spec.metallic:
         raise BuildError(METALLIC_RULE)
     if spec.mode == "airbrush" and spec.mask:
-        raise BuildError("Mask colors only apply to color-changing skins. Switch the paint "
-                         "mode to color-changing, or leave the mask colors out.")
+        notes.append("Mask colors on an artwork (airbrush) skin: SCS does this on some of its "
+                     "own paint jobs, but what they change there hasn't been tested yet. "
+                     "Check it in game.")
     colors = []
     if spec.mask:
         colors += [("Red mask color", spec.mask.red), ("Green mask color", spec.mask.green),
@@ -277,7 +278,7 @@ def paint_job_text(spec: PaintJobSpec) -> str:
              f"\tbase_color: {_fmt_color(spec.base_color)}",
              f"\tbase_color_locked: {'true' if spec.base_color_locked else 'false'}",
              f"\talternate_uvset: {'true' if spec.alternate_uvset else 'false'}"]
-    if spec.mode == "colormask":
+    if spec.mode == "colormask" or spec.mask:
         lines.append(f'@include "{spec.id}_mask.sui"')
     if spec.metallic:
         lines.append(f'@include "{spec.id}_metallic.sui"')
@@ -349,7 +350,7 @@ def build_paintjob(spec: PaintJobSpec, profile: Optional[dict] = None) -> BuildR
     r.add(f"{pj_dir}/{spec.id}.sii", paint_job_text(spec),
           f"The paint job itself. Its unit name {spec.id}.{spec.truck}.paint_job must be "
           f"unique; suitable_for lists the cabins it fits, by their unit names.")
-    if spec.mode == "colormask":
+    if spec.mode == "colormask" or spec.mask:
         r.add(f"{pj_dir}/{spec.id}_mask.sui", sui_text((spec.mask or ColorMask()).settings()),
               "The color-changing settings: the starting color for each of the red, green and "
               "blue areas of your skin, and whether players may change it. Pulled into the "

@@ -241,9 +241,12 @@ def test_metallic_with_colormask_is_refused_with_reason(skin):
         build_paintjob(spec(skin, mode="colormask", metallic=Metallic()))
 
 
-def test_mask_colors_need_colormask_mode(skin):
-    with pytest.raises(BuildError, match="color-changing"):
-        build_paintjob(spec(skin, mask=ColorMask()))
+def test_mask_colors_on_airbrush_are_a_note_not_a_refusal(skin):
+    """SCS sets mask colors on some airbrush paint jobs, so Mod Tutor allows it with a note."""
+    r = build_paintjob(spec(skin, mask=ColorMask(red=(0.2, 0.2, 0.2))))
+    assert any("haven't been tested" in n or "hasn't been tested" in n for n in r.notes)
+    text = next(f.data for f in r.files if f.path.endswith("widewhite.sii")).decode()
+    assert "airbrush: true" in text and '@include "widewhite_mask.sui"' in text
 
 
 def test_bad_paint_mode_and_metallic_values(skin):

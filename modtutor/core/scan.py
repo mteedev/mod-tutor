@@ -229,12 +229,21 @@ def merge_profiles(stock: TruckProfile, mod: TruckProfile) -> TruckProfile:
     return merged
 
 
-def scan_source(path: str, game: Optional[str] = None, name: Optional[str] = None) -> list:
-    """Open one mod (folder, ZIP or HashFS) on its own and profile every truck in it."""
+def scan_source(path: str, game: Optional[str] = None, name: Optional[str] = None,
+                under: tuple = ()) -> list:
+    """Profile every truck in one mod or game archive (folder, ZIP or HashFS).
+
+    `under` lists base-game archives (such as def.scs) laid underneath, so files the
+    trucks @include from the base game resolve. Only trucks found in `path` itself
+    are profiled. This is base-game support, never a mod load order.
+    """
     if game is not None and game not in GAMES:
         raise ValueError(f"game must be one of {GAMES}")
-    fs = LayeredFS([open_source(path, name)])
+    top = open_source(path, name)
+    lower = [open_source(u) for u in under]
+    trucks = find_trucks(LayeredFS([top]))
+    fs = LayeredFS(lower + [top])
     try:
-        return [scan_truck(fs, t, game) for t in find_trucks(fs)]
+        return [scan_truck(fs, t, game) for t in trucks]
     finally:
         fs.close()
