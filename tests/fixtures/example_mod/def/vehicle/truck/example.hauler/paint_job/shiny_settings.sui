@@ -1,0 +1,7 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+	name: "Shiny Test Metallic"
+	price: 4500
+	base_color: (0.25, 0.5, 0.75)
+	flake_density: &3f000000
+	flipflake: true
+	part_type: "factory"

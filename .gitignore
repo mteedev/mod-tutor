@@ -1,0 +1,29 @@
+# --- Never commit game or mod files (see NOTICE in README) ---
+*.scs
+*.zip
+*.7z
+*.rar
+*.pmd
+*.pmg
+*.pmc
+*.pma
+*.pia
+*.tobj
+*.dds
+*.mat
+# Real-file test data lives OUTSIDE the repo; this catches accidents
+/real_files/
+/extracted/
+/def/
+/vehicle/
+/material/
+/automat/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+dist/
+build/

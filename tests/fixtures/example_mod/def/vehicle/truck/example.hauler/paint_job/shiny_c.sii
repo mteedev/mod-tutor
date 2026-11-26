@@ -1,0 +1,9 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+accessory_paint_job_data : shiny_c.example.hauler.paint_job
+{
+@include "shiny_settings.sui"
+	suitable_for[]: "tall.example.hauler.cabin"
+}
+}

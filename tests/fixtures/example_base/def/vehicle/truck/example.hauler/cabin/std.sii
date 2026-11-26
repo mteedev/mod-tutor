@@ -1,0 +1,10 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+accessory_cabin_data : std.example.hauler.cabin
+{
+	name: "@@cab_standard@@"
+	price: 0
+@include "sound.sui"
+}
+}

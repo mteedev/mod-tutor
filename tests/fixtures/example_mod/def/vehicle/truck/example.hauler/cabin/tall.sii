@@ -1,0 +1,19 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+accessory_cabin_data : tall.example.hauler.cabin
+{
+	name: "Tall Sleeper"   // plain text name
+	price: 35000
+	unlock: 5
+	part_type: factory
+	drl_with_headlights: 1.0
+	/* a block comment
+	   over two lines */
+	defaults[]: "/def/vehicle/truck/example.hauler/chassis/6x4_tall.sii"
+	defaults[]: "/def/vehicle/truck/example.hauler/paint_job/shiny_c.sii"
+	conflict_with[]: "6x2.example.hauler.chassis"
+	conflict_with[]: "8x4.example.hauler.chassis"
+@include "sound.sui"
+}
+}

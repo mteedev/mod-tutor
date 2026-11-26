@@ -1,0 +1,11 @@
+# MODTUTOR-FIXTURE: synthetic test data, not from any game or mod
+SiiNunit
+{
+mod_package : .example_package {
+	package_version: "1.2b"
+	display_name: "Example Hauler Tall Sleeper"
+	author: "Mod Tutor Tests"
+	category[]: "truck"
+	icon: "mod_image.jpg"
+}
+}

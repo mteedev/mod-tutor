@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks commits containing game/mod files. Enable once per clone with:
+#   git config core.hooksPath .githooks
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+python3 tools/check_repo_files.py $files
