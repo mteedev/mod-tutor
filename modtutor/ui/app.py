@@ -135,6 +135,8 @@ class MainWindow(QMainWindow):
         self.app = app
         self.setWindowTitle(APP_NAME)
         self.resize(1200, 760)
+        from modtutor.ui.flow import scale_to_font
+        scale_to_font(app)
         self.profiles_root, self.bundled_root = profiles_root, bundled_root
         self.project = Project(profiles_root, bundled_root)
         self.ask = self._ask_save         # replaced in tests, so no dialog pops up

@@ -1162,7 +1162,9 @@ class LayerEditor(QWidget):
         self._loading = True
         if layer.kind == "sticker":
             self.panels.setCurrentIndex(2)
-            self.sticker_name.setText(layer.path or "No picture chosen.")
+            name = layer.path.replace("\\", "/").rsplit("/", 1)[-1]
+            self.sticker_name.setText(name or "No picture chosen.")
+            self.sticker_name.setToolTip(layer.path)
             self.sticker_size.set(layer.size)
             self.sticker_shop.setChecked(layer.on_shop)
         else:

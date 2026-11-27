@@ -43,6 +43,33 @@ class _FocusWatcher(QObject):
         return False
 
 
+def scale_to_font(app) -> None:
+    """Grow the diamonds on desktops with bigger fonts, so their questions stay readable."""
+    from PySide6.QtGui import QFontMetrics
+    line = QFontMetrics(app.font()).height()
+    size = max(84, round(line * 5))
+    Diamond.SIZE = ChoiceDiamond.SIZE = size
+    ChoiceDiamond.SPACING = max(46, round(line * 2.6))
+
+
+def draw_fitted(painter: QPainter, size: float, text: str) -> None:
+    """Write a diamond's question inside it, shrinking the font until it fits. People's
+    desktops use different font sizes, so the text can't assume one size."""
+    w, h = size * 0.74, size * 0.58           # the part of a diamond that holds text well
+    box = QRectF((size - w) / 2, (size - h) / 2, w, h)
+    font = painter.font()
+    pt = font.pointSizeF() if font.pointSizeF() > 0 else 10.0
+    flags = Qt.AlignCenter | Qt.TextWordWrap
+    while pt > 6:
+        font.setPointSizeF(pt)
+        painter.setFont(font)
+        need = painter.boundingRect(box, flags, text)
+        if need.width() <= w + 0.5 and need.height() <= h + 0.5:
+            break
+        pt -= 0.5
+    painter.drawText(box, flags, text)
+
+
 def info_badge(flyout_html: str) -> QLabel:
     badge = QLabel("ⓘ")
     badge.setObjectName("infoBadge")
@@ -179,8 +206,7 @@ class Diamond(QGraphicsObject):
         painter.setPen(QPen(accent if self.active else QColor("#ba7517"), 2 if self.active else 1))
         painter.drawPolygon(poly)
         painter.setPen(pal.text().color() if pal else QColor("black"))
-        painter.drawText(poly.boundingRect().adjusted(8, 8, -8, -8),
-                         Qt.AlignCenter | Qt.TextWordWrap, self.question)
+        draw_fitted(painter, s, self.question)
 
     def set_active(self, active: bool) -> None:
         self.active = active
@@ -308,8 +334,7 @@ class ChoiceDiamond(QGraphicsObject):
         painter.setPen(QPen(accent if self.active else QColor("#ba7517"), 2 if self.active else 1))
         painter.drawPolygon(poly)
         painter.setPen(pal.text().color() if pal else QColor("black"))
-        painter.drawText(poly.boundingRect().adjusted(8, 8, -8, -8),
-                         Qt.AlignCenter | Qt.TextWordWrap, self.question)
+        draw_fitted(painter, s, self.question)
         painter.setBrush(Qt.NoBrush)
         for value in self.roads:
             start = QPointF(s, s / 2)

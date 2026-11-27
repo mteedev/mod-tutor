@@ -134,3 +134,18 @@ def test_system_mode_goes_by_actual_colors(app):
     app.processEvents()
     assert system_is_dark(app) and is_dark(app)
     apply_theme(app, "light", save=False)
+
+
+def test_diamond_text_shrinks_to_fit_big_fonts(app):
+    from PySide6.QtGui import QFont, QImage, QPainter
+    from modtutor.ui.flow import draw_fitted
+    img = QImage(84, 84, QImage.Format_ARGB32)
+    painter = QPainter(img)
+    painter.setFont(QFont("Sans", 20))
+    draw_fitted(painter, 84, "Own Mod Manager picture?")
+    used = painter.font().pointSizeF()
+    from PySide6.QtCore import QRectF, Qt
+    need = painter.boundingRect(QRectF(11, 18, 62, 49), Qt.AlignCenter | Qt.TextWordWrap,
+                                "Own Mod Manager picture?")
+    painter.end()
+    assert used < 20 and need.height() <= 49.5
