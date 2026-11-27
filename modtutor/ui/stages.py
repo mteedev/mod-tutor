@@ -18,8 +18,8 @@ from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog,
                                QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QPushButton,
-                               QRadioButton, QSlider, QSplitter, QStackedWidget, QVBoxLayout,
-                               QWidget)
+                               QRadioButton, QSlider, QSpinBox, QSplitter, QStackedWidget,
+                               QVBoxLayout, QWidget)
 
 from modtutor.core.library import (STICKER_TYPES, add_to_shelf, brand_of, cabin_label,
                                    mod_label, profile_label, remember_mod, remembered_mods,
@@ -92,6 +92,7 @@ class Project:
                                  author=settings().value("last_author", "") or "")
         self.path = ""                    # the .mtproj file, once saved or opened
         self.shelf_root = None            # sticker shelf folder (None = the data folder)
+        self.build = {"dest": "game", "folder": "", "file": "", "handbuilt": False}
         self.problems = []                # things that couldn't be restored on open
 
     @classmethod
@@ -106,6 +107,8 @@ class Project:
         p.finish = meta.get("finish", "") if meta.get("finish") in ("plain", "metallic",
                                                                      "colormask") else ""
         p.spec, p.path, p.problems = spec, path, list(problems)
+        if isinstance(meta.get("build"), dict):
+            p.build.update({k: v for k, v in meta["build"].items() if k in p.build})
         if p.game and spec.truck:
             if p.source == "stock":
                 found = stock_profiles(p.game, p.profiles_root, p.bundled_root)
@@ -121,7 +124,8 @@ class Project:
 
     def meta(self) -> dict:
         """The answers a project file keeps besides the spec."""
-        out = {"game": self.game, "source": self.source, "finish": self.finish}
+        out = {"game": self.game, "source": self.source, "finish": self.finish,
+               "build": dict(self.build)}
         if self.source == "mod" and self.profile:
             out["mod_path"] = self.profile.get("mod_path", "")
         return out
@@ -190,15 +194,17 @@ class Stage(QWidget):
         tl.setSpacing(0)
         tl.addWidget(self.flow, 1)
         tl.addWidget(self.booster)
+        self.top = top
+        self.current = ""
+        self.build()
         split = QSplitter(Qt.Vertical)
-        split.addWidget(top)
+        split.addWidget(self.top_area())
         split.addWidget(self.live)
         split.setSizes([400, 220])
+        self.split = split
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(split)
-        self.current = ""
-        self.build()
         self.flow.layout_flow()
         self.flow.focused.connect(self.on_focus)
         first = self.flow.nodes[0][0] if self.flow.nodes else ""
@@ -209,6 +215,10 @@ class Stage(QWidget):
 
     def build(self) -> None:
         raise NotImplementedError
+
+    def top_area(self) -> QWidget:
+        """What sits above the live file: the flowchart, unless a stage adds more."""
+        return self.top
 
     def restore(self) -> None:
         """Show answers that came from an opened project (after the flow is built)."""
@@ -572,7 +582,8 @@ class SkinStage(Stage):
 
 class NameItStage(Stage):
     title = "Name it"
-    markers = {"id": "accessory_paint_job_data", "name": "\tname:", "author": "\tauthor:"}
+    markers = {"id": "accessory_paint_job_data", "name": "\tname:", "author": "\tauthor:",
+               "price": "\tprice:", "unlock": "\tunlock:"}
 
     def build(self) -> None:
         spec = self.project.spec
@@ -587,12 +598,33 @@ class NameItStage(Stage):
                              TIPS["id"]["flyout"]))
         self.flow.add(Bubble("name", "Name", self.name_edit, rule_text(NAME_RULES, "Name: "),
                              TIPS["name"]["flyout"]))
+        self.price_box = QSpinBox()
+        self.price_box.setRange(0, 1_000_000)
+        self.price_box.setSingleStep(100)
+        self.price_box.setPrefix("$ ")
+        self.price_box.setGroupSeparatorShown(True)
+        self.price_box.setValue(spec.price)
+        self.unlock_box = QSpinBox()
+        self.unlock_box.setRange(0, 200)
+        self.unlock_box.setValue(spec.unlock)
+        self.flow.add(Bubble("price", "Shop price", self.price_box,
+                             "What players pay in the paint shop.",
+                             TIPS["price"]["flyout"], width=180))
+        self.flow.add(Bubble("unlock", "Unlock level", self.unlock_box,
+                             "0 = everyone can buy it.", TIPS["unlock"]["flyout"], width=180))
+        self.price_box.valueChanged.connect(lambda _v: self._field_changed("price"))
+        self.unlock_box.valueChanged.connect(lambda _v: self._field_changed("unlock"))
         self.flow.add(Bubble("author", "Author", self.author_edit,
                              "Shown in the Mod Manager. Remembered for your next project.",
                              TIPS["author"]["flyout"]))
         self.id_edit.textChanged.connect(self.refresh)
         self.name_edit.textChanged.connect(self.refresh)
         self.author_edit.textChanged.connect(self.author_changed)
+
+    def _field_changed(self, key: str) -> None:
+        if self.current != key:
+            self.on_focus(key)
+        self.refresh()
 
     def author_changed(self, text: str) -> None:
         settings().setValue("last_author", text.strip())
@@ -635,6 +667,7 @@ class NameItStage(Stage):
         spec.id = self.id_edit.text()
         spec.name = self.name_edit.text()
         spec.author = self.author_edit.text().strip()
+        spec.price, spec.unlock = self.price_box.value(), self.unlock_box.value()
         self.flow.node("id").set_error(self.id_error())
         self.flow.node("name").set_error(self.name_error())
         self.flow.node("author").set_error(self.author_error())

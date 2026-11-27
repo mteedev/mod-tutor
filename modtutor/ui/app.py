@@ -181,8 +181,12 @@ class MainWindow(QMainWindow):
             self.pages.removeWidget(st)
             st.deleteLater()
         p = self.project
-        self.stages = [TruckStage(p), SkinStage(p), NameItStage(p), PaintStage(p), IconsStage(p)]
-        self.stages += [ComingStage(t) for t in STAGES[5:]]
+        from modtutor.ui.buildstage import BuildStage
+        build = BuildStage(p)
+        build.go_to.connect(self.show_stage)
+        build.save_btn.clicked.connect(lambda: self.save_project())
+        self.stages = [TruckStage(p), SkinStage(p), NameItStage(p), PaintStage(p), IconsStage(p),
+                       build]
         for st in self.stages:
             self.pages.addWidget(st)
 

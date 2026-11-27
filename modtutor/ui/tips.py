@@ -168,4 +168,50 @@ TIPS.update({
                   "<br><br>Positions and sizes follow the picture's shape, so one layout "
                   "fits both pictures.",
     },
+    "price": {
+        "booster": "Price and unlock sit in the paint job file itself, next to its name. "
+                   "SCS's own paint jobs cost a few thousand dollars.",
+        "flyout": "<b>In game dollars.</b> Mod skins are often cheap (100) so players can "
+                  "try them; there's no wrong answer.",
+    },
+    "unlock": {
+        "booster": "The unlock level hides the paint job until the player reaches that level.",
+        "flyout": "<b>0</b> means every player can buy it straight away, which is what most "
+                  "skinners use.",
+    },
+    "details": {
+        "booster": "These go in manifest.sii, the mod's ID card, plus mod_description.txt "
+                   "for the info panel. Both sit at the top of the mod.",
+        "flyout": "<b>Mod title:</b> the name in the Mod Manager list. Leave it empty to use "
+                  "the paint job's name.<br><b>Version:</b> bump it when you update the mod, "
+                  "e.g. 1.1.<br><b>Description:</b> plain text; new lines are fine.",
+    },
+    "mp": {
+        "booster": "Multiplayer (Convoy) normally needs every player to have the same mods. "
+                   "Optional mods are the exception.",
+        "flyout": "<b>Optional:</b> players without your mod can still join; they just don't "
+                  "see the paint job.<br><br>Paint jobs are a good fit for optional, because "
+                  "they don't change how the game plays.",
+        "why": "A paint job only changes looks, so it's safe to make it optional.",
+    },
+    "dest": {
+        "booster": "Mods live in the game's mod folder. Mod Tutor finds it for you on Linux "
+                   "and Windows.",
+        "flyout": "<b>My mod folder:</b> ready to tick in the Mod Manager right away.<br>"
+                  "<b>A folder I choose:</b> for sharing, uploading or keeping a copy.",
+        "why": "The game's mod folder means you can test it straight away.",
+    },
+    "where": {
+        "booster": "A .scs file is a zip with a different name. Mod Tutor packs it the way the "
+                   "game expects, Windows-style, even on Linux.",
+        "flyout": "<b>File name:</b> starts as your ID plus .scs. Players see the Mod "
+                  "Manager title, not the file name.<br><br><b>Hand-built folder:</b> the "
+                  "same mod unpacked, so you can see every folder and file, saved in "
+                  "Documents/Mod Tutor/hand-built.",
+    },
+    "preflight": {
+        "booster": "Every check runs before anything is written, so a broken mod never "
+                   "reaches your mod folder.",
+        "flyout": "",
+    },
 })
