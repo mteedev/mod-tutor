@@ -149,3 +149,18 @@ def test_diamond_text_shrinks_to_fit_big_fonts(app):
                                 "Own Mod Manager picture?")
     painter.end()
     assert used < 20 and need.height() <= 49.5
+
+
+def test_help_menu_icon_and_about(app):
+    from modtutor import __version__
+    from modtutor.ui.splash import ABOUT_HTML, GUIDE_HTML, splash_pixmap
+    win = MainWindow(app)
+    win.ask = lambda: "discard"
+    assert [a.text() for a in win.help_actions] == ["Getting started", "Open my Mod Tutor folder",
+                                                     "About Mod Tutor"]
+    assert not win.windowIcon().isNull()
+    assert __version__ in ABOUT_HTML and "Mark Brower" in ABOUT_HTML and "GNU" in ABOUT_HTML
+    assert "Not an official SCS Software product." in ABOUT_HTML
+    assert GUIDE_HTML.count("<li><b>") == 6
+    pix = splash_pixmap()
+    assert (pix.width(), pix.height()) == (640, 360)

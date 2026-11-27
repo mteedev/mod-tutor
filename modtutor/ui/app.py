@@ -173,6 +173,9 @@ class MainWindow(QMainWindow):
         self.nav = (self.status, self.back_btn, self.next_btn)
         self.setCentralWidget(central)
         self._menus()
+        self._help_menu()
+        from modtutor.ui.splash import app_icon
+        self.setWindowIcon(app_icon())
         self.show_start()
 
     # --- navigation ---------------------------------------------------------
@@ -355,6 +358,7 @@ class MainWindow(QMainWindow):
                 act.setShortcut(keys)
             act.triggered.connect(lambda _=False, f=slot: f())
         settings = self.menuBar().addMenu("&Settings")
+
         theme_menu = settings.addMenu("Theme")
         self.theme_actions = QActionGroup(self)
         current = saved_theme()
@@ -365,6 +369,28 @@ class MainWindow(QMainWindow):
             act.triggered.connect(lambda _=False, n=name: self.set_theme(n))
             self.theme_actions.addAction(act)
 
+    def _help_menu(self) -> None:
+        from modtutor.ui.splash import ABOUT_HTML, GUIDE_HTML, show_text
+        help_menu = self.menuBar().addMenu("&Help")
+        guide = help_menu.addAction("Getting started")
+        guide.setShortcut(QKeySequence.HelpContents)
+        guide.triggered.connect(lambda: show_text(self, "Getting started", GUIDE_HTML).exec())
+        folder = help_menu.addAction("Open my Mod Tutor folder")
+        folder.setToolTip("Where your remembered mods, sticker shelf and settings live")
+        folder.triggered.connect(self.open_data_folder)
+        help_menu.addSeparator()
+        about = help_menu.addAction("About Mod Tutor")
+        about.triggered.connect(lambda: show_text(self, "About Mod Tutor", ABOUT_HTML,
+                                                  with_icon=True).exec())
+        self.help_actions = [guide, folder, about]
+
+    def open_data_folder(self) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        from modtutor.core.library import data_dir
+        os.makedirs(data_dir(), exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(data_dir()))
+
     def set_theme(self, theme: str) -> None:
         apply_theme(self.app, theme)
         for st in self.stages:
@@ -373,12 +399,25 @@ class MainWindow(QMainWindow):
 
 
 def run(argv=None) -> int:
+    import time
+    from modtutor.ui.splash import Splash, app_icon
     app = QApplication.instance() or QApplication(argv or sys.argv)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName("Nerdy Pappy")
+    app.setWindowIcon(app_icon())
+    app.setDesktopFileName("mod-tutor")       # lets Linux desktops match the icon
+    splash = Splash()
+    splash.show()
+    splash.say("Loading trucks…")
+    app.processEvents()
+    started = time.monotonic()
     apply_theme(app, saved_theme(), save=False)
     win = MainWindow(app)
+    while time.monotonic() - started < 1.5:  # long enough to be seen, never longer
+        app.processEvents()
+        time.sleep(0.02)
     win.show()
+    splash.finish(win)
     return app.exec()
 
 
