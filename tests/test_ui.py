@@ -109,6 +109,7 @@ def test_lines_never_use_the_desktop_palette():
 
 def test_main_window_opens(app):
     win = MainWindow(app)
+    win.ask = lambda: "discard"
     win.show()
     app.processEvents()
     assert win.windowTitle() == "Mod Tutor"

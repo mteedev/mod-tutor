@@ -152,4 +152,11 @@ TIPS.update({
                   "If a picture comes out all one color (white on white), Mod Tutor shades "
                   "the edges so it still reads as a tile.",
     },
+    "author": {
+        "booster": "The author goes in the manifest, the mod's ID card. The Mod Manager "
+                   "prints it under the mod's picture.",
+        "flyout": "<b>Your modder name</b>, as players should see it. Several people? "
+                  "Separate them with commas.<br><br>Mod Tutor remembers it, so you "
+                  "type it once. No double quotes (\").",
+    },
 })

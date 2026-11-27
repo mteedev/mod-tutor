@@ -8,18 +8,23 @@ booster, live hand-built file), Back/Next and the disclaimer at the bottom.
 """
 from __future__ import annotations
 
+import os
 import sys
 from typing import Optional
 
-from PySide6.QtGui import QActionGroup
-from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+from PySide6.QtCore import QStandardPaths, Qt
+from PySide6.QtGui import QActionGroup, QKeySequence
+from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, QListWidget,
+                               QListWidgetItem, QMainWindow, QMessageBox, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
+
+from modtutor.core.project import EXTENSION, ProjectError
 
 from modtutor.ui.stages import (ComingStage, IconsStage, NameItStage, PaintStage, Project,
                                 SkinStage,
                                 TruckStage,
                                 hex_to_rgb01, rule_text)  # noqa: F401 (re-exported for callers)
-from modtutor.ui.theme import THEMES, apply_theme, saved_theme
+from modtutor.ui.theme import THEMES, apply_theme, saved_theme, settings
 
 APP_NAME = "Mod Tutor"
 DISCLAIMER = "Not an official SCS Software product."
@@ -52,6 +57,77 @@ class StageStrip(QWidget):
             lab.style().polish(lab)
 
 
+MAX_RECENT = 8
+FILTER = f"Mod Tutor projects (*{EXTENSION})"
+
+
+def projects_folder() -> str:
+    docs = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation) or os.path.expanduser("~")
+    return os.path.join(docs, "Mod Tutor")
+
+
+def recent_projects() -> list:
+    paths = settings().value("recent_projects", []) or []
+    if isinstance(paths, str):
+        paths = [paths]
+    return [p for p in paths if os.path.isfile(p)]
+
+
+def remember_recent(path: str) -> None:
+    paths = [p for p in recent_projects() if os.path.abspath(p) != os.path.abspath(path)]
+    settings().setValue("recent_projects", ([path] + paths)[:MAX_RECENT])
+
+
+class StartPage(QWidget):
+    """The first screen: start a new paint job or open a saved project."""
+
+    def __init__(self, window: "MainWindow", parent=None):
+        super().__init__(parent)
+        self.main = window
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(40, 30, 40, 20)
+        lay.setSpacing(14)
+        title = QLabel(f"<h1>{APP_NAME}</h1>Build a paint job mod, and see how it's made "
+                       f"by hand as you go.")
+        title.setWordWrap(True)
+        lay.addWidget(title)
+        row = QHBoxLayout()
+        self.new_btn = QPushButton("New paint job")
+        self.open_btn = QPushButton("Open project…")
+        for b in (self.new_btn, self.open_btn):
+            b.setMinimumHeight(48)
+            b.setMinimumWidth(200)
+            row.addWidget(b)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.new_btn.clicked.connect(window.new_project)
+        self.open_btn.clicked.connect(lambda: window.open_project())
+        self.recent_title = QLabel("<b>Recent projects</b> (double-click to open)")
+        self.recent = QListWidget()
+        self.recent.setAccessibleName("Recent projects")
+        self.recent.itemActivated.connect(lambda item: window.open_project(item.data(Qt.UserRole)))
+        lay.addWidget(self.recent_title)
+        lay.addWidget(self.recent, 1)
+        tip = QLabel("<b>Knowledge booster:</b> a project file (.mtproj) remembers every "
+                     "answer, so you can open a paint job later and change it. It points to "
+                     "your skin and pictures; keep them together in one folder.")
+        tip.setObjectName("booster")
+        tip.setWordWrap(True)
+        lay.addWidget(tip)
+        self.fill()
+
+    def fill(self) -> None:
+        self.recent.clear()
+        paths = recent_projects()
+        for path in paths:
+            item = QListWidgetItem(f"{os.path.splitext(os.path.basename(path))[0]}    {path}")
+            item.setData(Qt.UserRole, path)
+            item.setToolTip(path)
+            self.recent.addItem(item)
+        self.recent_title.setVisible(bool(paths))
+        self.recent.setVisible(bool(paths))
+
+
 class MainWindow(QMainWindow):
     def __init__(self, app: QApplication, profiles_root: Optional[str] = None,
                  bundled_root="default"):
@@ -59,15 +135,16 @@ class MainWindow(QMainWindow):
         self.app = app
         self.setWindowTitle(APP_NAME)
         self.resize(1200, 760)
+        self.profiles_root, self.bundled_root = profiles_root, bundled_root
         self.project = Project(profiles_root, bundled_root)
+        self.ask = self._ask_save         # replaced in tests, so no dialog pops up
         self.strip = StageStrip()
         self.pages = QStackedWidget()
-        self.stages = [TruckStage(self.project), SkinStage(self.project),
-                       NameItStage(self.project), PaintStage(self.project),
-                       IconsStage(self.project)]
-        self.stages += [ComingStage(t) for t in STAGES[5:]]
-        for st in self.stages:
-            self.pages.addWidget(st)
+        self.start = StartPage(self)
+        self.pages.addWidget(self.start)
+        self.stages = []
+        self._build_stages()
+        self.saved = self.project.snapshot()   # after the stages fill in their defaults
         central = QWidget()
         lay = QVBoxLayout(central)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -91,20 +168,137 @@ class MainWindow(QMainWindow):
         self.disclaimer.setObjectName("disclaimer")
         self.disclaimer.setContentsMargins(12, 0, 12, 8)
         lay.addWidget(self.disclaimer)
+        self.nav = (self.status, self.back_btn, self.next_btn)
         self.setCentralWidget(central)
         self._menus()
-        self.show_stage(0)
+        self.show_start()
 
     # --- navigation ---------------------------------------------------------
+    def _build_stages(self) -> None:
+        for st in self.stages:
+            self.pages.removeWidget(st)
+            st.deleteLater()
+        p = self.project
+        self.stages = [TruckStage(p), SkinStage(p), NameItStage(p), PaintStage(p), IconsStage(p)]
+        self.stages += [ComingStage(t) for t in STAGES[5:]]
+        for st in self.stages:
+            self.pages.addWidget(st)
+
     @property
     def index(self) -> int:
-        return self.pages.currentIndex()
+        """The current stage (0 = Truck); -1 on the start screen."""
+        return self.pages.currentIndex() - 1
+
+    def show_start(self) -> None:
+        self.start.fill()
+        self.pages.setCurrentWidget(self.start)
+        self.strip.hide()
+        for w in self.nav:
+            w.hide()
+        self._title()
 
     def show_stage(self, index: int) -> None:
-        self.pages.setCurrentIndex(index)
+        self.strip.show()
+        for w in self.nav:
+            w.show()
+        self.pages.setCurrentWidget(self.stages[index])
         self.strip.set_current(index)
         self.stages[index].shown()
         self.set_status("")
+        self._title()
+
+    def _title(self) -> None:
+        name = (os.path.splitext(os.path.basename(self.project.path))[0]
+                if self.project.path else "Untitled")
+        star = "*" if self.dirty() else ""
+        self.setWindowTitle(f"{name}{star} - {APP_NAME}" if self.index >= 0 else APP_NAME)
+
+    # --- projects -----------------------------------------------------------
+    def dirty(self) -> bool:
+        return self.project.snapshot() != self.saved
+
+    def _ask_save(self) -> str:
+        box = QMessageBox(self)
+        box.setWindowTitle(APP_NAME)
+        box.setText("Save the changes to this paint job first?")
+        box.setStandardButtons(QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+        box.setDefaultButton(QMessageBox.Save)
+        answer = box.exec()
+        return {QMessageBox.Save: "save", QMessageBox.Discard: "discard"}.get(answer, "cancel")
+
+    def maybe_save(self) -> bool:
+        """True when it's fine to drop the current project (saved, discarded or unchanged)."""
+        if not self.dirty():
+            return True
+        answer = self.ask()
+        if answer == "save":
+            return self.save_project()
+        return answer == "discard"
+
+    def _use(self, project) -> None:
+        self.project = project
+        self._build_stages()
+        self.saved = project.snapshot()
+        self.show_stage(0)
+
+    def new_project(self) -> None:
+        if self.maybe_save():
+            self._use(Project(self.profiles_root, self.bundled_root))
+
+    def open_project(self, path: str = "") -> bool:
+        if not self.maybe_save():
+            return False
+        if not path:
+            os.makedirs(projects_folder(), exist_ok=True)
+            path, _ = QFileDialog.getOpenFileName(self, "Open project", projects_folder(), FILTER)
+            if not path:
+                return False
+        try:
+            project = Project.open(path, self.profiles_root, self.bundled_root)
+        except ProjectError as exc:
+            self.show_start()
+            self.start.recent_title.setText(f"<b>Couldn't open it:</b> {exc}")
+            self.start.recent_title.show()
+            return False
+        remember_recent(path)
+        self._use(project)
+        if project.problems:
+            self.set_status("Opened, but: " + " ".join(project.problems), problem=True)
+        else:
+            self.set_status(f"Opened {os.path.basename(path)}.")
+        return True
+
+    def save_project(self, path: str = "") -> bool:
+        path = path or self.project.path
+        if not path:
+            return self.save_project_as()
+        try:
+            self.project.save(path)
+        except OSError as exc:
+            self.set_status(f"Couldn't save: {exc.strerror or exc}", problem=True)
+            return False
+        self.saved = self.project.snapshot()
+        remember_recent(path)
+        self.set_status(f"Saved {os.path.basename(path)}.")
+        self._title()
+        return True
+
+    def save_project_as(self) -> bool:
+        os.makedirs(projects_folder(), exist_ok=True)
+        start = self.project.path or os.path.join(projects_folder(),
+                                                  (self.project.spec.id or "paintjob") + EXTENSION)
+        path, _ = QFileDialog.getSaveFileName(self, "Save project", start, FILTER)
+        if not path:
+            return False
+        if not path.endswith(EXTENSION):
+            path += EXTENSION
+        return self.save_project(path)
+
+    def closeEvent(self, event) -> None:
+        if self.maybe_save():
+            event.accept()
+        else:
+            event.ignore()
 
     def set_status(self, message: str, problem: bool = False) -> None:
         self.status.setText(message)
@@ -119,15 +313,27 @@ class MainWindow(QMainWindow):
             return
         if self.index < len(self.stages) - 1:
             self.show_stage(self.index + 1)
+        self._title()
 
     def go_back(self) -> None:
         if self.index > 0:
             self.show_stage(self.index - 1)
         else:
-            self.set_status("This is the first stage.")
+            self.show_start()
 
     # --- menus --------------------------------------------------------------
     def _menus(self) -> None:
+        file_menu = self.menuBar().addMenu("&File")
+        for label, keys, slot in (("&New paint job", QKeySequence.New, self.new_project),
+                                  ("&Open project…", QKeySequence.Open, lambda: self.open_project()),
+                                  ("&Save", QKeySequence.Save, lambda: self.save_project()),
+                                  ("Save &as…", QKeySequence.SaveAs, self.save_project_as),
+                                  ("Start screen", None, self.show_start),
+                                  ("&Quit", QKeySequence.Quit, self.close)):
+            act = file_menu.addAction(label)
+            if keys is not None:
+                act.setShortcut(keys)
+            act.triggered.connect(lambda _=False, f=slot: f())
         settings = self.menuBar().addMenu("&Settings")
         theme_menu = settings.addMenu("Theme")
         self.theme_actions = QActionGroup(self)

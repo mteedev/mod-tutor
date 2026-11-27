@@ -59,7 +59,53 @@ class Project:
         self.source = "stock"             # "stock" or "mod"
         self.finish = ""                  # "plain", "metallic" or "colormask"; none at first
         self.profile = None               # the chosen truck's profile (dict)
-        self.spec = PaintJobSpec(truck="", cabins=[], skin_png="", id="", name="")
+        self.spec = PaintJobSpec(truck="", cabins=[], skin_png="", id="", name="",
+                                 author=settings().value("last_author", "") or "")
+        self.path = ""                    # the .mtproj file, once saved or opened
+        self.problems = []                # things that couldn't be restored on open
+
+    @classmethod
+    def open(cls, path: str, profiles_root: Optional[str] = None, bundled_root="default"):
+        """Load a .mtproj. Raises ProjectError if it isn't a readable project."""
+        from modtutor.core.project import load_project
+        meta, spec, problems = load_project(path)
+        p = cls(profiles_root, bundled_root)
+        game = meta.get("game", "")
+        p.game = game if game in GAMES else ""
+        p.source = "mod" if meta.get("source") == "mod" else "stock"
+        p.finish = meta.get("finish", "") if meta.get("finish") in ("plain", "metallic",
+                                                                     "colormask") else ""
+        p.spec, p.path, p.problems = spec, path, list(problems)
+        if p.game and spec.truck:
+            if p.source == "stock":
+                found = stock_profiles(p.game, p.profiles_root, p.bundled_root)
+            else:
+                found = [m for m in remembered_mods(p.game, p.profiles_root)
+                         if m.get("mod_path") == meta.get("mod_path")]
+            p.profile = next((f for f in found if f["truck"] == spec.truck), None)
+            if p.profile is None:
+                where = ("that mod: scan it again in stage 1" if p.source == "mod"
+                         else "the stock list")
+                p.problems.append(f"The truck {spec.truck} isn't in {where}.")
+        return p
+
+    def meta(self) -> dict:
+        """The answers a project file keeps besides the spec."""
+        out = {"game": self.game, "source": self.source, "finish": self.finish}
+        if self.source == "mod" and self.profile:
+            out["mod_path"] = self.profile.get("mod_path", "")
+        return out
+
+    def save(self, path: str) -> None:
+        from modtutor.core.project import save_project
+        save_project(path, self.meta(), self.spec)
+        self.path = path
+
+    def snapshot(self) -> str:
+        """Everything a save would write, to tell whether there are unsaved changes."""
+        import json
+        from modtutor.core.project import spec_to_dict
+        return json.dumps([self.meta(), spec_to_dict(self.spec)], sort_keys=True, default=str)
 
     def set_game(self, game: str) -> bool:
         """Returns True if this cleared a truck that was already chosen."""
@@ -127,11 +173,15 @@ class Stage(QWidget):
         self.flow.focused.connect(self.on_focus)
         first = self.flow.nodes[0][0] if self.flow.nodes else ""
         self.refresh()
+        self.restore()
         if first:
             self.on_focus(first)
 
     def build(self) -> None:
         raise NotImplementedError
+
+    def restore(self) -> None:
+        """Show answers that came from an opened project (after the flow is built)."""
 
     def shown(self) -> None:
         """Called each time the stage comes on screen (answers may have changed)."""
@@ -187,7 +237,7 @@ class TruckStage(Stage):
         sl.setContentsMargins(0, 0, 0, 0)
         self.stock_radio = QRadioButton("Stock truck")
         self.mod_radio = QRadioButton("Mod truck")
-        self.stock_radio.setChecked(True)
+        (self.mod_radio if self.project.source == "mod" else self.stock_radio).setChecked(True)
         sl.addWidget(self.stock_radio)
         sl.addWidget(self.mod_radio)
         self.stock_radio.toggled.connect(lambda on: on and self.choose_source("stock"))
@@ -234,6 +284,20 @@ class TruckStage(Stage):
                              "Tick every cab your template covers.",
                              TIPS["cabins"]["flyout"], width=270))
         self.fill_trucks()
+
+    def restore(self) -> None:
+        prof = self.project.profile
+        if not prof:
+            return
+        for i in range(self.truck_list.count()):
+            d = self.truck_list.item(i).data(Qt.UserRole)
+            if d and d["truck"] == prof["truck"] and d.get("mod_path") == prof.get("mod_path"):
+                self.truck_list.blockSignals(True)          # keep the saved cab ticks
+                self.truck_list.setCurrentRow(i)
+                self.truck_list.blockSignals(False)
+                break
+        self.fill_cabins()
+        self.refresh()
 
     # --- choices ------------------------------------------------------------
     def choose_game(self, game: str) -> None:
@@ -431,6 +495,10 @@ class SkinStage(Stage):
         self.flow.add(Diamond("altuv", "Alternate UV?", self.altuv_box, TIPS["altuv"]["why"],
                               TIPS["altuv"]["flyout"]))
 
+    def restore(self) -> None:
+        if self.project.spec.skin_png:
+            self.set_skin(self.project.spec.skin_png)
+
     def pick_skin(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Choose your finished skin", "",
                                               "PNG images (*.png)")
@@ -473,10 +541,12 @@ class SkinStage(Stage):
 
 class NameItStage(Stage):
     title = "Name it"
-    markers = {"id": "accessory_paint_job_data", "name": "\tname:"}
+    markers = {"id": "accessory_paint_job_data", "name": "\tname:", "author": "\tauthor:"}
 
     def build(self) -> None:
         spec = self.project.spec
+        self.author_edit = QLineEdit(spec.author)
+        self.author_edit.setPlaceholderText("Nerdy Pappy")
         self.id_edit = QLineEdit(spec.id)
         self.id_edit.setPlaceholderText("widewhite")
         self.id_edit.setMaxLength(40)     # longer than allowed, so the rule can explain it
@@ -486,8 +556,28 @@ class NameItStage(Stage):
                              TIPS["id"]["flyout"]))
         self.flow.add(Bubble("name", "Name", self.name_edit, rule_text(NAME_RULES, "Name: "),
                              TIPS["name"]["flyout"]))
+        self.flow.add(Bubble("author", "Author", self.author_edit,
+                             "Shown in the Mod Manager. Remembered for your next project.",
+                             TIPS["author"]["flyout"]))
         self.id_edit.textChanged.connect(self.refresh)
         self.name_edit.textChanged.connect(self.refresh)
+        self.author_edit.textChanged.connect(self.author_changed)
+
+    def author_changed(self, text: str) -> None:
+        settings().setValue("last_author", text.strip())
+        if self.current != "author":
+            self.on_focus("author")
+        self.refresh()
+
+    def on_focus(self, key: str) -> None:
+        switched = (key == "author") != (self.current == "author")
+        super().on_focus(key)
+        if switched:
+            self.refresh()          # the author lives in the manifest, so show that file
+
+    def author_error(self) -> str:
+        return ('The author can\'t contain double quotes (").'
+                if '"' in self.author_edit.text() else "")
 
     def id_error(self, force: bool = False) -> str:
         spec_id = self.id_edit.text()
@@ -513,12 +603,19 @@ class NameItStage(Stage):
         spec = self.project.spec
         spec.id = self.id_edit.text()
         spec.name = self.name_edit.text()
+        spec.author = self.author_edit.text().strip()
         self.flow.node("id").set_error(self.id_error())
         self.flow.node("name").set_error(self.name_error())
+        self.flow.node("author").set_error(self.author_error())
         super().refresh()
+        if self.current == "author":
+            from modtutor.core.paintjob import manifest_text
+            self.live.show_file("/manifest.sii", manifest_text(self.project.preview_spec()),
+                                self.markers["author"])
 
     def check(self) -> str:
-        problem = self.id_error(force=True) or self.name_error(force=True)
+        problem = (self.id_error(force=True) or self.name_error(force=True)
+                   or self.author_error())
         if problem:
             self.flow.node("id").set_error(self.id_error(force=True))
             self.flow.node("name").set_error(self.name_error(force=True))
@@ -856,6 +953,13 @@ class IconsStage(Stage):
                              TIPS["pictures"]["flyout"], width=450))
         for slot in self.SLOTS:
             self.flow.set_shown(f"{slot}_file", self.own_box[slot].isChecked())
+
+    def restore(self) -> None:
+        for slot in self.SLOTS:
+            path = getattr(self.project.spec, self.SLOTS[slot][0])
+            if path:
+                self.set_file(slot, path)
+        self.render()
 
     # --- own pictures ---------------------------------------------------------
     def own_changed(self, slot: str, on: bool) -> None:

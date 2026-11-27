@@ -204,6 +204,8 @@ def check_spec(spec: PaintJobSpec, profile: Optional[dict] = None) -> list:
         raise BuildError(f"Give the paint job a name. {NAME_RULES}")
     if '"' in spec.name:
         raise BuildError('The name can\'t contain double quotes (").')
+    if '"' in spec.author:
+        raise BuildError('The author can\'t contain double quotes (").')
     if not spec.cabins:
         raise BuildError("Pick at least one cabin this skin fits.")
     if profile is not None:

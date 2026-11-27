@@ -164,6 +164,9 @@ def test_altuv_reaches_the_file(app):
 
 def test_next_explains_what_is_missing_and_back_works(app, profiles):
     win = MainWindow(app, profiles_root=profiles, bundled_root=None)
+    win.ask = lambda: "discard"
+    assert win.index == -1                                # opens on the start screen
+    win.new_project()
     win.go_next()
     assert win.index == 0 and "Not yet" in win.status.text()
     st = win.stages[0]
@@ -175,7 +178,7 @@ def test_next_explains_what_is_missing_and_back_works(app, profiles):
     win.go_back()
     assert win.index == 0
     win.go_back()
-    assert "first stage" in win.status.text()
+    assert win.index == -1                                # back to the start screen
     assert win.disclaimer.text() == DISCLAIMER == "Not an official SCS Software product."
     win.close()
 

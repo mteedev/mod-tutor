@@ -130,3 +130,67 @@ def test_builder_uses_the_chosen_view(stage, tmp_path):
 def test_window_has_the_icons_stage(app):
     win = MainWindow(app, profiles_root=None, bundled_root=None)
     assert isinstance(win.stages[4], IconsStage)
+
+
+# ---- project files in the window -------------------------------------------
+
+def test_save_and_open_brings_every_answer_back(app, skin, tmp_path):
+    from modtutor.ui.app import MainWindow
+    win = MainWindow(app, profiles_root=None, bundled_root=None)
+    win.ask = lambda: "discard"
+    win.new_project()
+    p = win.project
+    p.game, p.spec.truck, p.spec.cabins = "ats", "example.hauler", ["a.example.hauler.cabin"]
+    names = win.stages[2]
+    names.id_edit.setText("test")
+    names.name_edit.setText("Test Job")
+    names.author_edit.setText("Nerdy Pappy")
+    win.stages[1].set_skin(skin)
+    win.stages[3].finish.buttons["metallic"].click()
+    win.stages[3].sliders["flake_shininess"].slider.setValue(77)
+    win.stages[4].preview.zoom_by(5)
+    assert win.dirty()
+    path = str(tmp_path / "test.mtproj")
+    assert win.save_project(path) and not win.dirty()
+
+    win2 = MainWindow(app, profiles_root=None, bundled_root=None)
+    win2.ask = lambda: "discard"
+    assert win2.open_project(path)
+    q = win2.project
+    assert q.spec.name == "Test Job" and q.spec.author == "Nerdy Pappy"
+    assert win2.stages[2].author_edit.text() == "Nerdy Pappy"
+    assert q.finish == "metallic" and win2.stages[3].sliders["flake_shininess"].value == 77
+    assert win2.stages[3].finish.value == "metallic"
+    assert q.spec.picture_view.zoom > 1
+    assert "Hand-built" in win2.stages[1].live.path.text()
+    assert not win2.dirty()
+    from modtutor.ui.app import recent_projects
+    assert recent_projects()[0] == path
+
+
+def test_unsaved_changes_are_asked_about(app, tmp_path):
+    from modtutor.ui.app import MainWindow
+    win = MainWindow(app, profiles_root=None, bundled_root=None)
+    win.new_project()
+    win.stages[2].name_edit.setText("Changed")
+    asked = []
+    win.ask = lambda: asked.append(1) or "cancel"
+    win.new_project()
+    assert asked and win.project.spec.name == "Changed"        # cancel keeps the work
+    win.ask = lambda: "discard"
+    win.new_project()
+    assert win.project.spec.name == ""
+
+
+def test_author_shows_the_manifest(app):
+    from modtutor.ui.stages import NameItStage, Project
+    st = NameItStage(Project())
+    st.id_edit.setText("test")
+    st.name_edit.setText("Test")
+    st.author_edit.setText("Nerdy Pappy")
+    assert st.live.path.text().endswith("/manifest.sii")
+    assert st.live.highlighted.strip() == 'author: "Nerdy Pappy"'
+    st.on_focus("name")
+    assert st.live.path.text().endswith(".sii") and "paint_job" in st.live.path.text()
+    st.author_edit.setText('Say "hi"')
+    assert "double quotes" in st.check()
