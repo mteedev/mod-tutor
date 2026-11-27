@@ -61,7 +61,7 @@ def test_goes_to_the_game_mod_folder_by_default(stage, tmp_path):
 def test_ready_to_ship(stage):
     assert "FAIL" not in words(stage)
     assert stage.panel.verdict.text() == "READY TO SHIP!"
-    assert stage.build_btn.isEnabled() and stage.chalk.maximumHeight() == 0
+    assert stage.build_btn.isEnabled() and not stage.chalk.showing
 
 
 def test_build_writes_the_mod(stage, tmp_path):
@@ -87,7 +87,7 @@ def test_problems_turn_red_and_bring_the_chalkboard(stage):
     assert words(stage).count("FAIL") == 2
     assert "2 PROBLEMS" in stage.panel.verdict.text()
     assert not stage.build_btn.isEnabled()
-    assert stage.chalk.maximumHeight() > 0 and "Cabs" in stage.chalk.heading.text()
+    assert stage.chalk.showing and "Cabs" in stage.chalk.heading.text()
     assert "stage 1" in stage.chalk.text.text()
     jumped = []
     stage.go_to.connect(jumped.append)
@@ -155,3 +155,15 @@ def test_rerun_replaces_the_problem_list(stage):
     assert len(rows) == len(titles) == 3             # cabs, plus two cautions, once each
     buttons = [b.text() for r in rows for b in r.findChildren(B.QPushButton)]
     assert buttons == ["Go to stage 1", "Go to stage 2"]   # none for stage 6, where you are
+
+
+def test_got_it_slides_the_professor_away(stage):
+    stage.project.spec.cabins = []
+    stage.run_preflight()
+    assert stage.chalk.showing
+    stage.chalk.ok.click()
+    assert not stage.chalk.showing and stage.chalk.isHidden()
+
+
+def test_professor_artwork_ships():
+    assert os.path.isfile(B.BOARD_ART)

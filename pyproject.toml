@@ -14,4 +14,4 @@ ui = ["PySide6-Essentials>=6.8"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-modtutor = ["stock/*/*.json", "fonts/*.ttf", "fonts/*.txt"]
+modtutor = ["stock/*/*.json", "fonts/*.ttf", "fonts/*.txt", "art/*.png"]

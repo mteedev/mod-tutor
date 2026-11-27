@@ -4,7 +4,8 @@ buildstage.py - stage 6: the mod's details, where it goes, the pre-flight check,
 The pre-flight check is a dashboard: each line sweeps amber while it's checked, then
 lights green (go), amber (caution) or red (fail). When every line is done it shows
 READY TO SHIP! with a big neon check, or the problems with a button to the stage that
-fixes each one. A failure also brings up the chalkboard for a short teaching moment.
+fixes each one. A failure also brings Professor Brower up with his board for a short
+teaching moment.
 
 Mod Tutor builds straight from the answers on screen. There's no "save first, then
 export": saving the project is only for coming back to it later.
@@ -121,88 +122,166 @@ class NeonMark(QWidget):
         p.end()
 
 
-class Chalkboard(QFrame):
-    """The teaching moment: a chalkboard slides up and the lesson writes itself out.
-    If modtutor/art/professor.png is there, the professor stands beside the board."""
+BOARD_ART = os.path.join(ART, "professor_board.png")
+# Where the lesson goes on the board picture, as fractions of the picture: the left part
+# of the screen, so Professor Brower's pointer points right at it.
+BOARD_TEXT = (0.05, 0.11, 0.50, 0.68)
+BOARD_HEADING = "#39ff14"
+
+
+class Chalkboard(QWidget):
+    """The teaching moment: Professor Brower slides up over the dashboard with his board,
+    and the lesson types itself out on the screen he's pointing at. "Got it" slides him
+    back down. Without the artwork it's a plain green chalkboard."""
     closed = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent: QWidget):
         super().__init__(parent)
         self.setObjectName("chalkboard")
-        self.setStyleSheet(
-            "#chalkboard { background: #23402c; border: 6px solid #7a5230; border-radius: 6px; }"
-            "#chalkboard QLabel { color: #f3f1e7; background: transparent; }"
-            "#chalkboard QPushButton { color: #f3f1e7; background: #33553d; "
-            "border: 1px solid #f3f1e7; border-radius: 4px; padding: 4px 12px; }")
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(14, 10, 14, 10)
-        self.professor = QLabel()
-        art = os.path.join(ART, "professor.png")
-        if os.path.isfile(art):
-            self.professor.setPixmap(QPixmap(art).scaledToHeight(150, Qt.SmoothTransformation))
-        self.professor.setVisible(os.path.isfile(art))
-        lay.addWidget(self.professor, 0, Qt.AlignBottom)
-        col = QVBoxLayout()
-        self.heading = QLabel()
-        f = QFont(self.heading.font())
-        f.setPointSizeF(f.pointSizeF() * 1.25)
-        f.setBold(True)
-        self.heading.setFont(f)
-        self.text = QLabel()
-        self.text.setWordWrap(True)
-        self.text.setAlignment(Qt.AlignTop | Qt.AlignLeft)
-        self.ok = QPushButton("Got it")
+        self.art = QPixmap(BOARD_ART) if os.path.isfile(BOARD_ART) else QPixmap()
+        self.ok = QPushButton("Got it", self)
+        self.ok.setStyleSheet("QPushButton { color: #f3f1e7; background: #23402c; "
+                              "border: 1px solid #39ff14; border-radius: 4px; "
+                              "padding: 5px 16px; font-weight: bold; }")
         self.ok.clicked.connect(self.dismiss)
-        col.addWidget(self.heading)
-        col.addWidget(self.text, 1)
-        col.addWidget(self.ok, 0, Qt.AlignRight)
-        lay.addLayout(col, 1)
+        self.heading = QLabel(self)               # kept for screen readers and tests
+        self.text = QLabel(self)
+        self.heading.hide()
+        self.text.hide()
+        self.title = ""
         self.full = ""
         self.typed = 0
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._type)
-        self.setMaximumHeight(0)
-        self.anim = QPropertyAnimation(self, b"maximumHeight", self)
-        self.anim.setDuration(450)
-        self.anim.setEasingCurve(QEasingCurve.OutCubic)
+        self.anim = QPropertyAnimation(self, b"pos", self)
+        self.anim.setDuration(550)
+        self.anim.finished.connect(self._anim_done)
+        self.leaving = False
+        self.hide()
+
+    # --- where it sits -------------------------------------------------------------
+    def _rest_rect(self) -> QRectF:
+        """Fill the parent, bottom-aligned, like it stepped up from below."""
+        par = self.parentWidget().rect()
+        return QRectF(par.adjusted(6, 6, -6, -6))
+
+    def art_rect(self) -> QRectF:
+        """Where the picture is drawn inside this widget: as big as fits, at the bottom."""
+        w, h = self.width(), self.height()
+        if self.art.isNull():
+            return QRectF(0, 0, w, h)
+        ratio = self.art.height() / self.art.width()
+        dw = min(w, h / ratio)
+        dh = dw * ratio
+        return QRectF((w - dw) / 2, h - dh, dw, dh)
+
+    def resizeEvent(self, _event):
+        a = self.art_rect()
+        self.ok.adjustSize()
+        if self.art.isNull():
+            self.ok.move(int(a.right() - self.ok.width() - 14), int(a.bottom() - self.ok.height() - 12))
+        else:                                     # under the board, beside the professor
+            self.ok.move(int(a.left() + a.width() * 0.04),
+                         int(a.top() + a.height() * 0.80))
+
+    # --- showing and hiding ------------------------------------------------------------
+    @property
+    def showing(self) -> bool:
+        return not self.isHidden() and not self.leaving
 
     def teach(self, heading: str, lesson: str) -> None:
+        self.title, self.full, self.typed = heading, lesson, 0
         self.heading.setText(heading)
-        self.full = lesson
-        self.typed = 0
         self.text.setText("")
+        rest = self._rest_rect().toRect()
+        self.setGeometry(rest)
+        self.leaving = False
+        self.show()
+        self.raise_()
+        self.resizeEvent(None)
         if ANIMATE:
             self.anim.stop()
-            self.anim.setStartValue(self.maximumHeight())
-            self.anim.setEndValue(230)
+            self.anim.setEasingCurve(QEasingCurve.OutBack)
+            self.anim.setStartValue(QPointF(rest.x(), self.parentWidget().height()).toPoint())
+            self.anim.setEndValue(rest.topLeft())
             self.anim.start()
             self.timer.start(18)
         else:
-            self.setMaximumHeight(230)
-            self.text.setText(lesson)
             self.typed = len(lesson)
-
-    def _type(self) -> None:
-        self.typed = min(len(self.full), self.typed + 2)
-        self.text.setText(self.full[:self.typed] + ("▌" if self.typed < len(self.full) else ""))
-        if self.typed >= len(self.full):
-            self.timer.stop()
+            self.text.setText(lesson)
+        self.update()
 
     def dismiss(self) -> None:
         self.timer.stop()
+        if self.isHidden():
+            return
+        self.leaving = True
         if ANIMATE:
             self.anim.stop()
-            self.anim.setStartValue(self.maximumHeight())
-            self.anim.setEndValue(0)
+            self.anim.setEasingCurve(QEasingCurve.InCubic)
+            self.anim.setStartValue(self.pos())
+            self.anim.setEndValue(QPointF(self.x(), self.parentWidget().height()).toPoint())
             self.anim.start()
         else:
-            self.setMaximumHeight(0)
+            self._anim_done()
         self.closed.emit()
 
-    @property
-    def showing(self) -> bool:
-        return self.maximumHeight() > 0 and (self.anim.state() != QPropertyAnimation.Running
-                                             or self.anim.endValue() > 0)
+    def _anim_done(self) -> None:
+        if self.leaving:
+            self.hide()
+            self.leaving = False
+
+    def _type(self) -> None:
+        self.typed = min(len(self.full), self.typed + 2)
+        self.text.setText(self.full[:self.typed])
+        if self.typed >= len(self.full):
+            self.timer.stop()
+        self.update()
+
+    # --- drawing -------------------------------------------------------------------------
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        a = self.art_rect()
+        if self.art.isNull():
+            p.setBrush(QColor("#23402c"))
+            p.setPen(QPen(QColor("#7a5230"), 6))
+            p.drawRoundedRect(a.adjusted(3, 3, -3, -3), 6, 6)
+            box = a.adjusted(22, 18, -22, -54)
+        else:
+            p.drawPixmap(a.toRect(), self.art)
+            l, t, r, b = BOARD_TEXT
+            box = QRectF(a.left() + l * a.width(), a.top() + t * a.height(),
+                         (r - l) * a.width(), (b - t) * a.height())
+        shown = self.full[:self.typed] + ("▌" if self.typed < len(self.full) else "")
+        mono = QFont("monospace")
+        mono.setStyleHint(QFont.Monospace)
+        size = max(7.0, box.height() / 11)
+        while True:                               # shrink until the whole lesson fits
+            head = QFont(mono)
+            head.setBold(True)
+            head.setPointSizeF(size * 1.15)
+            body = QFont(mono)
+            body.setPointSizeF(size)
+            p.setFont(head)
+            hb = p.boundingRect(box, Qt.TextWordWrap, self.title)
+            gap = size * 0.7
+            p.setFont(body)
+            rest = QRectF(box.left(), box.top() + hb.height() + gap, box.width(),
+                          max(1.0, box.height() - hb.height() - gap))
+            bb = p.boundingRect(QRectF(rest.left(), rest.top(), rest.width(), 10000),
+                                Qt.TextWordWrap, self.full + "▌")
+            if hb.height() + gap + bb.height() <= box.height() or size <= 5.5:
+                break
+            size -= 0.25
+        p.setFont(head)
+        p.setPen(QColor(BOARD_HEADING))
+        p.drawText(box, Qt.TextWordWrap, self.title)
+        p.setFont(body)
+        p.setPen(QColor("#e8ffe9"))
+        p.drawText(rest, Qt.TextWordWrap, shown)
+        p.end()
 
 
 class PreflightPanel(QFrame):
@@ -462,7 +541,6 @@ class BuildStage(Stage):
         self.panel = PreflightPanel()
         self.panel.finished.connect(self.preflight_done)
         self.panel.go_to.connect(self.go_to.emit)
-        self.chalk = Chalkboard()
         buttons = QHBoxLayout()
         self.again_btn = QPushButton("Run pre-flight again")
         self.again_btn.clicked.connect(self.run_preflight)
@@ -490,12 +568,12 @@ class BuildStage(Stage):
         self.after.setLayout(after)
         self.after.hide()
         dv.addWidget(self.panel)
-        dv.addWidget(self.chalk)
         dv.addLayout(buttons)
         dv.addWidget(self.result_label)
         dv.addWidget(self.tree, 1)
         dv.addWidget(self.after)
         self.dashboard = dash
+        self.chalk = Chalkboard(dash)          # slides up over the dashboard
         self.last_built = ""
         self.ask_replace = self._ask_replace
 
@@ -586,7 +664,7 @@ class BuildStage(Stage):
         self.tree.hide()
         self.after.hide()
         self.result_label.setText("")
-        if self.chalk.maximumHeight() > 0:
+        if not self.chalk.isHidden():
             self.chalk.dismiss()
         self.panel.run(run_all(self.context()))
 
@@ -600,7 +678,7 @@ class BuildStage(Stage):
             self.build_btn.setGraphicsEffect(None)
             check, message = self.panel.failures[0]
             self.chalk.teach(f"Teaching moment: {check.title}",
-                             f"{check.lesson}\n\nWhat's wrong here: {message}\n"
+                             f"{check.lesson}\n\nHere: {message}\n\n"
                              f"Fix it in stage {check.stage + 1}, then run the pre-flight again.")
 
     # --- build ------------------------------------------------------------------------
