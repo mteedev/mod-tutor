@@ -7,7 +7,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
 from PIL import Image
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
 from modtutor.core.paintjob import build_paintjob
@@ -268,3 +268,95 @@ def test_editor_hidden_when_both_pictures_are_own(stage, tmp_path):
         stage.own_box[slot].setChecked(True)
         stage.set_file(slot, str(pic))
     assert not shown(stage, "layers")
+
+
+# ---- sticker shelf, drag and drop, remembered folders (step 18) --------------
+
+@pytest.fixture
+def shelf_stage(app, skin, tmp_path):
+    p = Project()
+    p.shelf_root = str(tmp_path / "shelf")
+    s = p.spec
+    s.truck, s.cabins = "example.hauler", ["a.example.hauler.cabin"]
+    s.id, s.name, s.skin_png = "test", "Test", skin
+    st = IconsStage(p)
+    st.shown()
+    return st
+
+
+def badge(tmp_path, name="logo.png", color=(0, 255, 0, 255)):
+    path = tmp_path / name
+    Image.new("RGBA", (40, 40), color).save(path)
+    return str(path)
+
+
+def test_shelf_starts_empty_with_a_hint(shelf_stage):
+    ed = shelf_stage.editor
+    assert ed.shelf.count() == 0 and not ed.shelf_empty.isHidden()
+
+
+def test_added_sticker_goes_on_the_shelf(shelf_stage, tmp_path):
+    ed = shelf_stage.editor
+    ed.add_sticker(badge(tmp_path))
+    assert ed.shelf.count() == 1
+    shelved = ed.shelf.item(0).data(Qt.UserRole)
+    assert shelved.startswith(shelf_stage.project.shelf_root)
+    assert shelf_stage.project.spec.layers[-1].path == shelved     # layer uses the shelf copy
+    ed.add_sticker(badge(tmp_path))                                 # same picture again
+    assert ed.shelf.count() == 1
+
+
+def test_click_on_shelf_adds_a_layer(shelf_stage, tmp_path):
+    ed = shelf_stage.editor
+    ed.add_sticker(badge(tmp_path))
+    ed.shelf_clicked(ed.shelf.item(0))
+    assert [l.kind for l in shelf_stage.project.spec.layers] == ["sticker", "sticker"]
+
+
+def test_remove_from_shelf(shelf_stage, tmp_path):
+    ed = shelf_stage.editor
+    ed.add_sticker(badge(tmp_path, "a.png"))
+    ed.add_sticker(badge(tmp_path, "b.png", (255, 0, 0, 255)))
+    assert ed.shelf.count() == 2
+    ed.shelf.setCurrentRow(0)
+    ed.remove_shelved()
+    assert ed.shelf.count() == 1
+    assert os.path.isfile(badge(tmp_path, "a.png"))                # the original is untouched
+
+
+def test_drop_a_picture_onto_the_preview(shelf_stage, tmp_path):
+    shelf_stage.preview.dropped.emit(badge(tmp_path), 0.2, 0.3)
+    layer = shelf_stage.project.spec.layers[-1]
+    assert layer.kind == "sticker" and (layer.x, layer.y) == (0.2, 0.3)
+    assert shelf_stage.editor.shelf.count() == 1
+
+
+def test_only_pictures_are_accepted_as_drops(app):
+    from PySide6.QtCore import QMimeData, QUrl
+    from modtutor.ui.stages import PicturePreview
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile("/tmp/readme.txt"), QUrl.fromLocalFile("/tmp/logo.PNG")])
+    assert PicturePreview.dropped_picture(mime) == "/tmp/logo.PNG"
+    mime.setUrls([QUrl.fromLocalFile("/tmp/readme.txt")])
+    assert PicturePreview.dropped_picture(mime) == ""
+
+
+def test_dialogs_remember_their_folder(app, tmp_path):
+    from modtutor.ui.stages import remember_folder, start_folder
+    assert start_folder("skins") == ""
+    remember_folder("skins", str(tmp_path / "skin.png"))
+    assert start_folder("skins") == str(tmp_path)
+    assert start_folder("stickers") == ""                          # each kind keeps its own
+
+
+def test_library_shelf(tmp_path):
+    from modtutor.core.library import add_to_shelf, remove_from_shelf, shelf_stickers
+    root = str(tmp_path / "shelf")
+    a = add_to_shelf(badge(tmp_path, "logo.png"), root)
+    b = add_to_shelf(badge(tmp_path / ".." / tmp_path.name, "logo.png", (1, 2, 3, 255)), root)
+    assert a != b and os.path.basename(b) == "logo-2.png"          # same name, other picture
+    assert add_to_shelf(a, root) == a                              # already on the shelf
+    remove_from_shelf(str(tmp_path / "logo.png"), root)            # not a shelf file: ignored
+    assert os.path.isfile(tmp_path / "logo.png")
+    remove_from_shelf(a, root)
+    assert shelf_stickers(root) == [b]

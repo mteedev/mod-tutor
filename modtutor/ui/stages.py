@@ -13,16 +13,17 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Optional
 
-from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
+from PySide6.QtCore import QPointF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog,
                                QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QPushButton,
                                QRadioButton, QSlider, QSplitter, QStackedWidget, QVBoxLayout,
                                QWidget)
 
-from modtutor.core.library import (brand_of, cabin_label, mod_label, profile_label,
-                                   remember_mod, remembered_mods, stock_profiles)
+from modtutor.core.library import (STICKER_TYPES, add_to_shelf, brand_of, cabin_label,
+                                   mod_label, profile_label, remember_mod, remembered_mods,
+                                   remove_from_shelf, shelf_stickers, stock_profiles)
 from modtutor.core.paintjob import (BuildError, ColorMask, ICON_SIZE, ID_RULES, Metallic,
                                     MOD_ICON_SIZE, NAME_RULES, PaintJobSpec,
                                     SCS_METALLIC_PRESET, _fit, check_id, load_skin,
@@ -39,6 +40,30 @@ from modtutor.ui.tips import TIPS
 
 GAME_LABELS = {"ats": "American Truck Simulator", "ets2": "Euro Truck Simulator 2"}
 GAME_SHORT = {"ats": "ATS", "ets2": "ETS2"}
+
+
+def start_folder(key: str) -> str:
+    """The folder a file dialog opened in last time for this kind of file."""
+    import os
+    folder = settings().value(f"folders/{key}", "") or ""
+    return folder if folder and os.path.isdir(folder) else ""
+
+
+def remember_folder(key: str, path: str) -> None:
+    import os
+    if path:
+        settings().setValue(f"folders/{key}", path if os.path.isdir(path)
+                            else os.path.dirname(path))
+
+
+def choose_file(parent, key: str, title: str, filters: str) -> str:
+    """An Open dialog that starts in the folder used last time for this kind of file."""
+    path, _ = QFileDialog.getOpenFileName(parent, title, start_folder(key), filters)
+    remember_folder(key, path)
+    return path
+
+
+PICTURE_FILTER = "Pictures (*.png *.jpg *.jpeg)"
 
 
 def rule_text(rules: str, prefix: str) -> str:
@@ -65,6 +90,7 @@ class Project:
         self.spec = PaintJobSpec(truck="", cabins=[], skin_png="", id="", name="",
                                  author=settings().value("last_author", "") or "")
         self.path = ""                    # the .mtproj file, once saved or opened
+        self.shelf_root = None            # sticker shelf folder (None = the data folder)
         self.problems = []                # things that couldn't be restored on open
 
     @classmethod
@@ -420,13 +446,15 @@ class TruckStage(Stage):
 
     # --- mod scanning -------------------------------------------------------
     def pick_mod_file(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Scan a truck mod", "",
-                                              "Truck mods (*.scs *.zip);;All files (*)")
+        path = choose_file(self, "mods", "Scan a truck mod",
+                           "Truck mods (*.scs *.zip);;All files (*)")
         if path:
             self.load_mod(path)
 
     def pick_mod_folder(self) -> None:
-        path = QFileDialog.getExistingDirectory(self, "Scan a truck mod folder")
+        path = QFileDialog.getExistingDirectory(self, "Scan a truck mod folder",
+                                                start_folder("mods"))
+        remember_folder("mods", path)
         if path:
             self.load_mod(path)
 
@@ -503,8 +531,7 @@ class SkinStage(Stage):
             self.set_skin(self.project.spec.skin_png)
 
     def pick_skin(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose your finished skin", "",
-                                              "PNG images (*.png)")
+        path = choose_file(self, "skins", "Choose your finished skin", "PNG images (*.png)")
         if path:
             self.set_skin(path)
 
@@ -850,10 +877,12 @@ class PicturePreview(QLabel):
     moved = Signal()
     layer_picked = Signal(int)            # -1 = clicked the background
     layer_dragged = Signal(int, float, float)   # index, dx and dy as fractions of the picture
+    dropped = Signal(str, float, float)   # a picture dropped from the file manager, at x, y
     SCALE = 1.25
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setAcceptDrops(True)
         self.boxes = []                   # [(layer index, (l, t, r, b))] in picture pixels
         self._layer = -1
         self.view = PictureView()
@@ -922,6 +951,29 @@ class PicturePreview(QLabel):
     def wheelEvent(self, event):
         self.zoom_by(event.angleDelta().y() / 120)
 
+    @staticmethod
+    def dropped_picture(mime) -> str:
+        for url in mime.urls() if mime.hasUrls() else []:
+            path = url.toLocalFile()
+            if path.lower().endswith(STICKER_TYPES):
+                return path
+        return ""
+
+    def dragEnterEvent(self, event):
+        if self.dropped_picture(event.mimeData()):
+            event.acceptProposedAction()
+
+    def dragMoveEvent(self, event):
+        if self.dropped_picture(event.mimeData()):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        path = self.dropped_picture(event.mimeData())
+        if path:
+            pos = event.position()
+            self.dropped.emit(path, pos.x() / self.width(), pos.y() / self.height())
+            event.acceptProposedAction()
+
 
 MORE_FONTS = "More fonts on this computer…"
 ALIGNS = [("left", "Left edge"), ("center", "Centre"), ("right", "Right edge")]
@@ -952,6 +1004,30 @@ class LayerEditor(QWidget):
         self.add_sticker_btn.clicked.connect(self.pick_sticker)
         self.start_btn.clicked.connect(self.use_starting_layout)
 
+        shelf_head = QHBoxLayout()
+        shelf_head.addWidget(QLabel("<b>Sticker shelf</b>"))
+        shelf_head.addStretch(1)
+        self.shelf_remove = QPushButton("Remove from shelf")
+        self.shelf_remove.setToolTip("Takes the selected sticker off the shelf. Pictures "
+                                     "already using it keep it until you build.")
+        self.shelf_remove.clicked.connect(self.remove_shelved)
+        shelf_head.addWidget(self.shelf_remove)
+        lay.addLayout(shelf_head)
+        self.shelf = QListWidget()
+        self.shelf.setViewMode(QListWidget.IconMode)
+        self.shelf.setFlow(QListWidget.LeftToRight)
+        self.shelf.setWrapping(False)
+        self.shelf.setIconSize(QSize(56, 56))
+        self.shelf.setFixedHeight(84)
+        self.shelf.setMovement(QListWidget.Static)
+        self.shelf.setAccessibleName("Sticker shelf")
+        self.shelf.itemClicked.connect(self.shelf_clicked)
+        self.shelf_empty = QLabel("Every sticker you add lands here, ready for your next "
+                                  "paint job. Logos, badges, holiday bits.")
+        self.shelf_empty.setWordWrap(True)
+        lay.addWidget(self.shelf)
+        lay.addWidget(self.shelf_empty)
+
         lrow = QHBoxLayout()
         self.list = QListWidget()
         self.list.setFixedHeight(84)
@@ -977,6 +1053,7 @@ class LayerEditor(QWidget):
         self.panels.addWidget(self._sticker_panel())
         lay.addWidget(self.panels)
         self.fill()
+        self.fill_shelf()
 
     # --- panels -------------------------------------------------------------
     def _text_panel(self) -> QWidget:
@@ -1149,17 +1226,59 @@ class LayerEditor(QWidget):
                             size=0.22))
 
     def pick_sticker(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose a sticker", "",
-                                              "Pictures (*.png *.jpg *.jpeg)")
+        path = choose_file(self, "stickers", "Choose a sticker", PICTURE_FILTER)
         if path:
-            self._add(StickerLayer(path=path))
+            self.add_sticker(path)
+
+    def add_sticker(self, path: str, x: float = None, y: float = None) -> None:
+        """Put a picture on the shelf and on the pictures (at x, y if given)."""
+        try:
+            shelved = add_to_shelf(path, self.project.shelf_root)
+        except OSError:
+            shelved = path
+        layer = StickerLayer(path=shelved)
+        if x is not None:
+            layer.x, layer.y = x, y
+        self._add(layer)
+        self.fill_shelf()
 
     def change_sticker(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose a sticker", "",
-                                              "Pictures (*.png *.jpg *.jpeg)")
+        path = choose_file(self, "stickers", "Choose a sticker", PICTURE_FILTER)
         if path:
+            try:
+                path = add_to_shelf(path, self.project.shelf_root)
+            except OSError:
+                pass
             self._set("path", path)
             self.fill()
+            self.fill_shelf()
+
+    # --- the shelf --------------------------------------------------------------
+    def fill_shelf(self) -> None:
+        self.shelf.clear()
+        for path in shelf_stickers(self.project.shelf_root):
+            pix = QPixmap(path)
+            item = QListWidgetItem()
+            if not pix.isNull():
+                item.setIcon(QIcon(pix.scaled(56, 56, Qt.KeepAspectRatio,
+                                              Qt.SmoothTransformation)))
+            item.setToolTip(path.replace("\\", "/").rsplit("/", 1)[-1] +
+                            "\nClick to add it to the pictures.")
+            item.setData(Qt.UserRole, path)
+            self.shelf.addItem(item)
+        empty = self.shelf.count() == 0
+        self.shelf.setVisible(not empty)
+        self.shelf_empty.setVisible(empty)
+        self.shelf_remove.setEnabled(not empty)
+
+    def shelf_clicked(self, item) -> None:
+        self.add_sticker(item.data(Qt.UserRole))
+
+    def remove_shelved(self) -> None:
+        item = self.shelf.currentItem()
+        if item is not None:
+            remove_from_shelf(item.data(Qt.UserRole), self.project.shelf_root)
+            self.fill_shelf()
 
     def use_starting_layout(self) -> None:
         spec = self.project.spec
@@ -1248,8 +1367,10 @@ class IconsStage(Stage):
         self.editor.changed.connect(self.render)
         self.preview.layer_picked.connect(self.editor.select)
         self.preview.layer_dragged.connect(self.editor.drag)
+        self.preview.dropped.connect(self.editor.add_sticker)
         self.flow.add(Bubble("layers", "Text & stickers", self.editor,
-                             "On the automatic pictures only. Drag them on the picture.",
+                             "On the automatic pictures only. Drag them on the picture, "
+                             "or drop a PNG from your file manager onto it.",
                              TIPS["layers"]["flyout"], width=380))
         for slot in self.SLOTS:
             self.flow.set_shown(f"{slot}_file", self.own_box[slot].isChecked())
@@ -1273,8 +1394,7 @@ class IconsStage(Stage):
         self.refresh()
 
     def pick_file(self, slot: str) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose your picture", "",
-                                              "Pictures (*.png *.jpg *.jpeg)")
+        path = choose_file(self, "pictures", "Choose your picture", PICTURE_FILTER)
         if path:
             self.set_file(slot, path)
 

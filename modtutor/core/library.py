@@ -186,3 +186,59 @@ def cabin_label(cabin: dict) -> str:
     token = cabin["unit"].split(".", 1)[0]
     name = cabin.get("display_name") or readable(cabin.get("name"), token)
     return name if name == token else f"{name} ({token})"
+
+
+# --------------------------------------------------------------------------
+# Sticker shelf: the user's own stickers, kept in the data folder for reuse
+# --------------------------------------------------------------------------
+STICKER_TYPES = (".png", ".jpg", ".jpeg")
+
+
+def stickers_dir(root: Optional[str] = None) -> str:
+    return root or os.path.join(data_dir(), "stickers")
+
+
+def shelf_stickers(root: Optional[str] = None) -> list:
+    """The stickers on the shelf, newest first."""
+    folder = stickers_dir(root)
+    if not os.path.isdir(folder):
+        return []
+    paths = [os.path.join(folder, f) for f in os.listdir(folder)
+             if f.lower().endswith(STICKER_TYPES)]
+    return sorted(paths, key=lambda p: (-os.path.getmtime(p), p))
+
+
+def add_to_shelf(path: str, root: Optional[str] = None) -> str:
+    """Copy a picture onto the shelf and return the copy's path. A picture that's
+    already there (same content) isn't copied twice; it just moves to the front."""
+    import hashlib
+    import shutil
+    folder = stickers_dir(root)
+    if os.path.dirname(os.path.abspath(path)) == os.path.abspath(folder):
+        os.utime(path)
+        return path
+    with open(path, "rb") as fh:
+        digest = hashlib.sha1(fh.read()).hexdigest()
+    os.makedirs(folder, exist_ok=True)
+    for existing in shelf_stickers(root):
+        with open(existing, "rb") as fh:
+            if hashlib.sha1(fh.read()).hexdigest() == digest:
+                os.utime(existing)
+                return existing
+    stem, ext = os.path.splitext(os.path.basename(path))
+    dest = os.path.join(folder, stem + ext.lower())
+    n = 2
+    while os.path.exists(dest):
+        dest = os.path.join(folder, f"{stem}-{n}{ext.lower()}")
+        n += 1
+    shutil.copyfile(path, dest)
+    return dest
+
+
+def remove_from_shelf(path: str, root: Optional[str] = None) -> None:
+    """Take a sticker off the shelf (only files inside the shelf folder)."""
+    if os.path.dirname(os.path.abspath(path)) == os.path.abspath(stickers_dir(root)):
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass

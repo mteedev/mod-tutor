@@ -250,7 +250,11 @@ class MainWindow(QMainWindow):
             return False
         if not path:
             os.makedirs(projects_folder(), exist_ok=True)
-            path, _ = QFileDialog.getOpenFileName(self, "Open project", projects_folder(), FILTER)
+            from modtutor.ui.stages import remember_folder, start_folder
+            path, _ = QFileDialog.getOpenFileName(self, "Open project",
+                                                  start_folder("projects") or projects_folder(),
+                                                  FILTER)
+            remember_folder("projects", path)
             if not path:
                 return False
         try:
@@ -285,11 +289,14 @@ class MainWindow(QMainWindow):
 
     def save_project_as(self) -> bool:
         os.makedirs(projects_folder(), exist_ok=True)
-        start = self.project.path or os.path.join(projects_folder(),
+        from modtutor.ui.stages import remember_folder, start_folder
+        folder = start_folder("projects") or projects_folder()
+        start = self.project.path or os.path.join(folder,
                                                   (self.project.spec.id or "paintjob") + EXTENSION)
         path, _ = QFileDialog.getSaveFileName(self, "Save project", start, FILTER)
         if not path:
             return False
+        remember_folder("projects", path)
         if not path.endswith(EXTENSION):
             path += EXTENSION
         return self.save_project(path)
