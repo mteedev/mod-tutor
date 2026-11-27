@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import os
 import re
+import time
 import zipfile
 from dataclasses import dataclass, field
 from typing import Optional
@@ -142,11 +143,26 @@ class BuildResult:
                 fh.write(f.data)
 
     def write_scs(self, scs_path: str) -> None:
-        """Pack as a ZIP-style .scs (normal compression; working mods use it too)."""
+        """Pack as a ZIP-style .scs (normal deflate compression, like working mods).
+
+        Every entry is written DOS-style (made-by system 0, no file attributes),
+        as MS2 and other tools do. The game's zip reader rejects Unix-style
+        entries ("Failed to process incompatible zip entry"), which is what
+        Python's zipfile writes by default on Linux.
+        """
         os.makedirs(os.path.dirname(os.path.abspath(scs_path)), exist_ok=True)
+        stamp = time.localtime()[:6]
         with zipfile.ZipFile(scs_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for f in self.files:
-                zf.writestr(f.path.lstrip("/"), f.data)
+                info = zipfile.ZipInfo(f.path.lstrip("/"), date_time=stamp)
+                info.create_system = 0          # MS-DOS / Windows
+                info.create_version = 20
+                info.compress_type = zipfile.ZIP_DEFLATED
+                zf.writestr(info, f.data)
+                # Python adds Unix permissions while writing when this is 0; it is
+                # only stored in the central directory (written on close), so clear
+                # it again here.
+                info.external_attr = 0
 
     def explain(self) -> str:
         lines = [f"{f.path}  ({len(f.data):,} bytes)\n    {f.why}" for f in self.files]

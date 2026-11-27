@@ -304,3 +304,15 @@ def test_cli_metallic_with_colormask_explains(skin, profile, tmp_path, capsys):
     rc = main(["paintjob", "--profile", str(prof_path), "--cabin", CABIN, "--skin", skin,
                "--id", "x", "--name", "X", "--mode", "colormask", "--metallic"])
     assert rc == 2 and "Pick one" in capsys.readouterr().out
+
+
+def test_scs_entries_are_dos_style(skin, tmp_path):
+    """The game rejects Unix-style zip entries ('incompatible zip entry')."""
+    import zipfile
+    out = tmp_path / "dos.scs"
+    build_paintjob(spec(skin)).write_scs(str(out))
+    with zipfile.ZipFile(out) as zf:
+        infos = zf.infolist()
+        assert infos and all(i.create_system == 0 and i.external_attr == 0 for i in infos)
+        assert all(i.compress_type == zipfile.ZIP_DEFLATED for i in infos)
+        assert not any(i.filename.startswith("/") for i in infos)
