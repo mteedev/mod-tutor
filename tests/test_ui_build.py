@@ -167,3 +167,27 @@ def test_got_it_slides_the_professor_away(stage):
 
 def test_professor_artwork_ships():
     assert os.path.isfile(B.BOARD_ART)
+
+
+def test_lesson_for_this_stage_says_here(stage):
+    stage.project.build["folder"] = ""
+    stage.dest.choose("other")
+    stage.run_preflight()
+    assert "right here on this stage" in stage.chalk.text.text()
+
+
+def test_last_stage_says_done_and_goes_home(app, tmp_path):
+    from modtutor.ui.app import MainWindow
+    win = MainWindow(app, profiles_root=None, bundled_root=None)
+    win.new_project()
+    win.show_stage(4)
+    assert win.next_btn.text() == "Next"
+    win.show_stage(5)
+    assert win.next_btn.text() == "Done"
+    win.stages[2].name_edit.setText("Changed")      # unsaved work: asks first
+    win.ask = lambda: "cancel"
+    win.go_next()
+    assert win.index == 5
+    win.ask = lambda: "discard"
+    win.go_next()
+    assert win.index == -1                          # the start screen

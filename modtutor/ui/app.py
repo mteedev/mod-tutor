@@ -209,6 +209,11 @@ class MainWindow(QMainWindow):
             w.show()
         self.pages.setCurrentWidget(self.stages[index])
         self.strip.set_current(index)
+        last = index == len(self.stages) - 1
+        # No button should ever do nothing: on the last stage, Next becomes Done.
+        self.next_btn.setText("Done" if last else "Next")
+        self.next_btn.setToolTip("Back to the start screen. Asks to save the project first "
+                                 "if anything changed." if last else "")
         self.stages[index].shown()
         self.set_status("")
         self._title()
@@ -326,6 +331,8 @@ class MainWindow(QMainWindow):
             return
         if self.index < len(self.stages) - 1:
             self.show_stage(self.index + 1)
+        elif self.maybe_save():
+            self.show_start()
         self._title()
 
     def go_back(self) -> None:

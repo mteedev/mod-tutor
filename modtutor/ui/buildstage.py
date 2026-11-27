@@ -608,6 +608,8 @@ class BuildStage(Stage):
     def dest_chosen(self, value: str) -> None:
         self.project.build["dest"] = value or "game"
         self.refresh()
+        if value == "other" and not self.project.build.get("folder") and self.isVisible():
+            self.pick_folder()                    # no folder yet: ask for one straight away
 
     def pick_folder(self) -> None:
         start = self.project.build.get("folder") or start_folder("build") or self.game_folder()
@@ -677,9 +679,11 @@ class BuildStage(Stage):
         else:
             self.build_btn.setGraphicsEffect(None)
             check, message = self.panel.failures[0]
+            where = ("right here on this stage" if check.stage == self.panel.here
+                     else f"in stage {check.stage + 1}")
             self.chalk.teach(f"Teaching moment: {check.title}",
                              f"{check.lesson}\n\nHere: {message}\n\n"
-                             f"Fix it in stage {check.stage + 1}, then run the pre-flight again.")
+                             f"Fix it {where}, then run the pre-flight again.")
 
     # --- build ------------------------------------------------------------------------
     def _ask_replace(self, path: str) -> bool:
