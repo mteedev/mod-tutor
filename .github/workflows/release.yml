@@ -70,10 +70,14 @@ jobs:
           APPIMAGETOOL="$PWD/apptool" ./packaging/build_appimage.sh "$version"
       - name: Smoke test the AppImage
         run: dist/ModTutor-*-x86_64.AppImage --appimage-extract-and-run --smoke
+      - name: Export the docs source (everything the app teaches)
+        run: python tools/export_docs.py
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: dist/ModTutor-*-x86_64.AppImage
+          path: |
+            dist/ModTutor-*-x86_64.AppImage
+            dist/mod-tutor-docs-*.md
 
   windows:
     needs: test
