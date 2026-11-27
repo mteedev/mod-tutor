@@ -93,3 +93,14 @@ def test_profile_label_prefers_scs_names():
     assert (brand_of(named), profile_label(named)) == ("Scania", "Scania R 2016")
     bare = {"truck": "peterbilt.579"}
     assert (brand_of(bare), profile_label(bare)) == ("Peterbilt", "Peterbilt 579")
+
+
+def test_brand_series_takes_the_trucks_own_pair():
+    from modtutor.core.scan import brand_series
+    hiway = ["@@brand_iveco@@", "@@series_iveco_stralis@@", "",
+             "@@brand_iveco@@", "@@series_iveco_hiway@@"]
+    actros = ["@@brand_mercedes@@", "@@series_mercedes_actros@@", "", "@@brand_mercedes_short@@"]
+    assert brand_series(hiway) == ("@@brand_iveco@@", "@@series_iveco_hiway@@")
+    assert brand_series(actros) == ("@@brand_mercedes@@", "@@series_mercedes_actros@@")
+    assert brand_series(["@@brand_daf@@", "NGD"]) == ("@@brand_daf@@", "NGD")
+    assert brand_series(["@@brand_x@@"]) is None and brand_series([]) is None

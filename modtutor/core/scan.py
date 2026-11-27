@@ -202,8 +202,9 @@ def scan_truck(fs: LayeredFS, token: str, game: Optional[str] = None) -> TruckPr
         if isinstance(info, str):
             info = [info]
         prof.info = [i for i in (info or []) if isinstance(i, str)]
-        if len(prof.info) >= 2:
-            first, second = prof.info[0], prof.info[1]
+        pair = brand_series(prof.info)
+        if pair:
+            first, second = pair
             prof.brand_name = None if first.startswith("@@") else first
             prof.series_name = None if second.startswith("@@") else second
 
@@ -247,12 +248,37 @@ def merge_profiles(stock: TruckProfile, mod: TruckProfile) -> TruckProfile:
     return merged
 
 
+def brand_series(info: list):
+    """The truck's own (brand, series) from data.sii's info[] lines.
+
+    info[] can hold more than one group, separated by empty lines: a truck that
+    @includes another's definition gets that truck's pair first and its own
+    after (the Iveco Hi-Way lists the Stralis, then itself). So the last group
+    that names a series wins; a group with a plain-text series ("NGD") counts
+    when no group has a @@series_...@@ key.
+    """
+    groups, current = [], []
+    for item in info:
+        if item == "":
+            if current:
+                groups.append(current)
+            current = []
+        else:
+            current.append(item)
+    if current:
+        groups.append(current)
+    keyed = [g for g in groups if len(g) >= 2 and g[1].startswith("@@series_")]
+    usable = keyed or [g for g in groups if len(g) >= 2]
+    return (usable[-1][0], usable[-1][1]) if usable else None
+
+
 def apply_locale(profile: "TruckProfile", locale) -> None:
     """Fill display_name on every item whose name is a @@locale@@ key the locale knows,
     and the truck's brand and series names from data.sii's info[] lines."""
-    if len(profile.info) >= 2:
-        profile.brand_name = locale.name(profile.info[0]) or profile.brand_name
-        profile.series_name = locale.name(profile.info[1]) or profile.series_name
+    pair = brand_series(profile.info)
+    if pair:
+        profile.brand_name = locale.name(pair[0]) or profile.brand_name
+        profile.series_name = locale.name(pair[1]) or profile.series_name
     for group in (profile.cabins, profile.chassis, profile.accessories, profile.paint_jobs):
         for item in group:
             item.display_name = locale.name(item.name) or item.display_name
