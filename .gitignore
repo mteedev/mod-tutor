@@ -27,3 +27,6 @@ __pycache__/
 .venv/
 dist/
 build/
+
+# --- Packaging (made by the build) ---
+packaging/windows/modtutor.ico

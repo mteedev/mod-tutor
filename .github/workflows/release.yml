@@ -1,0 +1,126 @@
+# Builds Mod Tutor for Linux (AppImage) and Windows (installer) and puts them on a
+# GitHub Release. Start it by pushing a version tag that matches modtutor/__init__.py:
+#     git tag v1.0.0 && git push origin v1.0.0
+# or by hand from the Actions tab ("Run workflow"), which builds without releasing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Qt's system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+      - name: Install
+        run: pip install PySide6-Essentials pillow pytest
+      - name: Version matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          code=$(python -c "import modtutor; print(modtutor.__version__)")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$code" != "$tag" ]; then
+            echo "::error::The tag says $tag but modtutor/__init__.py says $code. Bump the version first."
+            exit 1
+          fi
+      - name: Tests
+        run: python -m pytest -q
+      - name: No game files in the repo
+        run: python tools/check_repo_files.py
+
+  linux:
+    needs: test
+    runs-on: ubuntu-22.04          # older system libraries, so the AppImage runs on more distros
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Qt's system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+      - name: Install
+        run: pip install PySide6-Essentials pillow pyinstaller
+      - name: Build the app folder
+        run: pyinstaller --noconfirm packaging/modtutor.spec
+      - name: Smoke test the app folder
+        run: dist/ModTutor/ModTutor --smoke
+      - name: Get appimagetool
+        run: |
+          curl -sSfL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          printf '#!/bin/sh\nexec "%s/appimagetool" --appimage-extract-and-run "$@"\n' "$PWD" > apptool
+          chmod +x apptool
+      - name: Build the AppImage
+        run: |
+          version=$(python -c "import modtutor; print(modtutor.__version__)")
+          APPIMAGETOOL="$PWD/apptool" ./packaging/build_appimage.sh "$version"
+      - name: Smoke test the AppImage
+        run: dist/ModTutor-*-x86_64.AppImage --appimage-extract-and-run --smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/ModTutor-*-x86_64.AppImage
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install
+        run: pip install PySide6-Essentials pillow pyinstaller
+      - name: Make the Windows icon
+        run: python tools/make_icons.py
+      - name: Build the app folder
+        run: pyinstaller --noconfirm packaging/modtutor.spec
+      - name: Smoke test the app folder
+        shell: pwsh
+        run: |
+          $env:MODTUTOR_SMOKE_LOG = "$PWD\smoke.txt"
+          $p = Start-Process -FilePath "dist\ModTutor\ModTutor.exe" -ArgumentList "--smoke" -Wait -PassThru
+          if (Test-Path smoke.txt) { Get-Content smoke.txt } else { Write-Output "(no smoke log written)" }
+          exit $p.ExitCode
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = python -c "import modtutor; print(modtutor.__version__)"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" packaging\windows\modtutor.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/ModTutor-Setup-*.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(python3 tools/release_notes.py "${GITHUB_REF_NAME#v}")
+          gh release create "$GITHUB_REF_NAME" artifacts/linux/* artifacts/windows/* \
+            --title "Mod Tutor ${GITHUB_REF_NAME#v}" --notes "$notes"

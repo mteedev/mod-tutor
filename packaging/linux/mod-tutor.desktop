@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Mod Tutor
+GenericName=Truck sim paint job builder
+Comment=Build ATS and ETS2 paint job mods, and learn how they're made by hand
+Exec=ModTutor
+Icon=mod-tutor
+Categories=Graphics;Development;
+Keywords=ATS;ETS2;American Truck Simulator;Euro Truck Simulator;mod;skin;paint job;
+StartupWMClass=mod-tutor
+Terminal=false

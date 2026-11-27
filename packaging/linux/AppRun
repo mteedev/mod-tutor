@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts Mod Tutor from inside the AppImage.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/lib/ModTutor/ModTutor" "$@"
