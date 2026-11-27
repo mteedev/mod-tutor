@@ -134,11 +134,15 @@ def remembered_mods(game: str, root: Optional[str] = None) -> list:
 
 
 def mod_label(profile: dict) -> str:
-    """'Peterbilt 389 (389 Legacy v1.49b)'."""
+    """'Peterbilt 389 (389 Legacy v1.49b)', or just 'Peterbilt 389 Legacy v1.49b' when the
+    mod's own name already says which truck it is."""
     name = profile.get("mod_name") or "mod"
     version = profile.get("mod_version")
     tail = f"{name} {version}" if version and str(version) not in name else name
-    return f"{profile_label(profile)} ({tail})"
+    truck = profile_label(profile)
+    if truck.lower() in name.lower():
+        return tail
+    return f"{truck} ({tail})"
 
 
 def brand_of(profile: dict) -> str:

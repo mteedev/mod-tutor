@@ -7,7 +7,7 @@ VERSION="${1:?give the version, e.g. 1.0.0}"
 TOOL="${APPIMAGETOOL:-appimagetool}"
 APPDIR=build/AppDir
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" \
+mkdir -p "$APPDIR/usr/lib/gio-modules" "$APPDIR/usr/share/applications" \
          "$APPDIR/usr/share/icons/hicolor/256x256/apps"
 cp -r dist/ModTutor "$APPDIR/usr/lib/ModTutor"
 cp packaging/linux/AppRun "$APPDIR/AppRun"

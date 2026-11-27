@@ -1,6 +1,6 @@
 [project]
 name = "modtutor"
-version = "0.9.0"
+version = "1.0.0"
 description = "Mod Tutor: build ATS/ETS2 mods and learn how they're made by hand"
 authors = [{ name = "Nerdy Pappy" }]
 requires-python = ">=3.10"

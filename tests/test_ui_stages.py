@@ -132,7 +132,7 @@ def test_mod_route_scans_one_mod(app, profiles):
     pick_game(again, "ats")
     again.mod_radio.setChecked(True)
     rows = [again.truck_list.item(i).text() for i in range(again.truck_list.count())]
-    assert len(rows) == 1 and rows[0].startswith("Example Hauler (Example Hauler Tall Sleeper")
+    assert rows == ["Example Hauler Tall Sleeper 1.2b"]       # no "Example Hauler" twice
     st.load_mod(os.path.join(HERE, "fixtures"))         # a folder with no trucks
     assert "No trucks" in st.flow.node("truck").error.text()
 
@@ -186,3 +186,11 @@ def test_next_explains_what_is_missing_and_back_works(app, profiles):
 def test_cabin_label_prefers_the_locale_name():
     assert cabin_label({"unit": "s51.intnational.9900i.cabin", "name": "@@cabin_51in_sleeper@@",
                         "display_name": '51" Sleeper'}) == '51" Sleeper (s51)'
+
+
+def test_mod_label_says_the_truck_once():
+    from modtutor.core.library import mod_label
+    base = {"truck": "peterbilt.389", "brand_name": "Peterbilt", "series_name": "389"}
+    assert mod_label(dict(base, mod_name="Peterbilt 389 Legacy")) == "Peterbilt 389 Legacy"
+    assert mod_label(dict(base, mod_name="Legacy", mod_version="1.49b")) == \
+        "Peterbilt 389 (Legacy 1.49b)"

@@ -5,7 +5,7 @@ they're made by hand while you do it. By Nerdy Pappy.
 
 ## Status
 
-Version 0.9.0, the release candidate for 1.0 (Paint Jobs, Community Edition).
+Version 1.0.0: Paint Jobs, Community Edition.
 Builds paint job mods for both games on Linux and Windows. See `CHANGELOG.md`.
 
 ## Running it from the source

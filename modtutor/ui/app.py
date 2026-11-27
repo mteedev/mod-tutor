@@ -389,10 +389,43 @@ class MainWindow(QMainWindow):
         folder.setToolTip("Where your remembered mods, sticker shelf and settings live")
         folder.triggered.connect(self.open_data_folder)
         help_menu.addSeparator()
+        from modtutor.ui.desktop import appimage
+        self.menu_action = None
+        if appimage():                                # only for the Linux AppImage
+            self.menu_action = help_menu.addAction("Add Mod Tutor to the app menu")
+            self.menu_action.setToolTip("Puts Mod Tutor in your app menu, with its icon in "
+                                        "the dock")
+            self.menu_action.triggered.connect(lambda: self.add_to_menu(ask=False))
         about = help_menu.addAction("About Mod Tutor")
         about.triggered.connect(lambda: show_text(self, "About Mod Tutor", ABOUT_HTML,
                                                   with_icon=True).exec())
         self.help_actions = [guide, folder, about]
+
+    def add_to_menu(self, ask: bool = True) -> bool:
+        """Offer (or just do) the app menu entry for the AppImage. Asked once, ever."""
+        from modtutor.ui import desktop
+        path = desktop.appimage()
+        if not path:
+            return False
+        if ask:
+            if settings().value("asked_app_menu", False, type=bool) or desktop.installed_exec():
+                return False
+            settings().setValue("asked_app_menu", True)
+            answer = QMessageBox.question(
+                self, APP_NAME, "Add Mod Tutor to your app menu?\n\nIt'll show up in the menu "
+                "and search, with its own icon in the dock. You can do this later from the "
+                "Help menu too.")
+            if answer != QMessageBox.Yes:
+                return False
+        try:
+            desktop.install(path)
+        except OSError as exc:
+            self.set_status(f"Couldn't add it to the app menu: {exc.strerror or exc}",
+                            problem=True)
+            return False
+        self.set_status("Mod Tutor is in your app menu now. If you move the AppImage, it "
+                        "updates the entry next time it starts.")
+        return True
 
     def open_data_folder(self) -> None:
         from PySide6.QtCore import QUrl
@@ -428,6 +461,12 @@ def run(argv=None) -> int:
         time.sleep(0.02)
     win.show()
     splash.finish(win)
+    from modtutor.ui.desktop import keep_in_step
+    try:
+        keep_in_step()                        # a moved or newer AppImage: fix the menu entry
+    except OSError:
+        pass
+    win.add_to_menu(ask=True)                 # first run of the AppImage only
     return app.exec()
 
 

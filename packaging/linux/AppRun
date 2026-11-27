@@ -1,4 +1,8 @@
 #!/bin/sh
 # Starts Mod Tutor from inside the AppImage.
 HERE="$(dirname "$(readlink -f "$0")")"
+# The desktop's own GTK add-ons (Cinnamon/Zorin extras, network places) are built for a
+# newer GTK than the one inside the AppImage. Don't load them: it only makes noise.
+unset GTK_MODULES GTK3_MODULES
+export GIO_MODULE_DIR="$HERE/usr/lib/gio-modules"
 exec "$HERE/usr/lib/ModTutor/ModTutor" "$@"

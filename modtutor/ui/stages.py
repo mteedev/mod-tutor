@@ -319,10 +319,10 @@ class TruckStage(Stage):
                              TIPS["game"]["flyout"], width=200))
         self.flow.add(Diamond("source", "Stock or mod?", src_box, TIPS["source"]["why"],
                               TIPS["source"]["flyout"]))
-        self.flow.add(Bubble("truck", "Truck", truck_box, "", TIPS["truck"]["flyout"], width=300))
+        self.flow.add(Bubble("truck", "Truck", truck_box, "", TIPS["truck"]["flyout"], width=360))
         self.flow.add(Bubble("cabins", "Cabins", self.cabin_list,
                              "Tick every cab your template covers.",
-                             TIPS["cabins"]["flyout"], width=270))
+                             TIPS["cabins"]["flyout"], width=340))
         self.fill_trucks()
 
     def restore(self) -> None:
@@ -397,7 +397,8 @@ class TruckStage(Stage):
                 last_make = make
             item = QListWidgetItem(f"  {profile_label(prof)}" if stock else mod_label(prof))
             item.setData(Qt.UserRole, prof)
-            item.setToolTip(prof["truck"] + (f"\nRead from: {prof['mod_path']}"
+            item.setToolTip(item.text().strip() + "\n" + prof["truck"] +
+                            (f"\nRead from: {prof['mod_path']}"
                                               if prof.get("mod_path") else ""))
             self.truck_list.addItem(item)
         self.truck_list.blockSignals(False)
@@ -441,7 +442,7 @@ class TruckStage(Stage):
         for cab in (prof or {}).get("cabins", []):
             item = QListWidgetItem(cabin_label(cab))
             item.setData(Qt.UserRole, cab["unit"])
-            item.setToolTip(cab["unit"])
+            item.setToolTip(f"{cabin_label(cab)}\n{cab['unit']}")
             item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsUserCheckable)
             item.setCheckState(Qt.Checked if cab["unit"] in self.project.spec.cabins
                                else Qt.Unchecked)
@@ -456,15 +457,26 @@ class TruckStage(Stage):
         self.refresh()
 
     # --- mod scanning -------------------------------------------------------
+    def mods_start(self) -> str:
+        """Where to look for mods: last time's folder, or else the game's own mod folder
+        (on Linux it's under the hidden .local folder, which file dialogs don't show)."""
+        import os
+        if start_folder("mods"):
+            return start_folder("mods")
+        from modtutor.core.preflight import game_mod_folders
+        found = [f for f in game_mod_folders(self.project.game) if os.path.isdir(f)]
+        return found[0] if found else ""
+
     def pick_mod_file(self) -> None:
-        path = choose_file(self, "mods", "Scan a truck mod",
-                           "Truck mods (*.scs *.zip);;All files (*)")
+        path, _ = QFileDialog.getOpenFileName(self, "Scan a truck mod", self.mods_start(),
+                                              "Truck mods (*.scs *.zip);;All files (*)")
+        remember_folder("mods", path)
         if path:
             self.load_mod(path)
 
     def pick_mod_folder(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Scan a truck mod folder",
-                                                start_folder("mods"))
+                                                self.mods_start())
         remember_folder("mods", path)
         if path:
             self.load_mod(path)
@@ -483,7 +495,8 @@ class TruckStage(Stage):
         finally:
             QApplication.restoreOverrideCursor()
         if not profiles:
-            node.set_error("No trucks in that mod (nothing under /def/vehicle/truck/).")
+            node.set_error("No trucks in that file (nothing under /def/vehicle/truck/). Some "
+                           "mods come as several files: pick the one with the truck in it.")
             return
         node.set_error("")
         saved = remember_mod(profiles, path, self.project.game, self.project.profiles_root)
