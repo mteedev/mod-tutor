@@ -66,3 +66,30 @@ def test_scan_out_skips_archives_without_cabs(tmp_path, capsys):
     assert not out.exists() or not os.listdir(out)
     assert main(["scan", MOD, "--game", "ats", "--out", str(out)]) == 0
     assert json.loads((out / "example.hauler.json").read_text())["cabins"]
+
+
+def test_truck_brand_and_series_from_data_sii(tmp_path):
+    truck = str(tmp_path / "truck")
+    write(truck, "def/vehicle/truck/example.hauler/data.sii",
+          'SiiNunit\n{\naccessory_truck_data : vehicle.example.hauler\n{\n'
+          '\tinfo[]: "@@brand_example@@"\n\tinfo[]: "@@series_example_hauler@@"\n}\n}\n')
+    write(truck, "def/vehicle/truck/example.hauler/cabin/tall.sii",
+          'SiiNunit\n{\naccessory_cabin_data : tall.example.hauler.cabin\n{\n\tname: "Tall"\n}\n}\n')
+    root = str(tmp_path / "loc2")
+    write(root, "locale/en_us/local.sii",
+          '\tkey[]: "brand_example"\n\tval[]: "Example Trucks"\n'
+          '\tkey[]: "series_example_hauler"\n\tval[]: "Hauler XR"\n')
+    bare = scan_source(truck, game="ats")[0]
+    assert bare.info == ["@@brand_example@@", "@@series_example_hauler@@"]
+    assert bare.brand_name is None
+    named = scan_source(truck, game="ats", locale=load_locale(root))[0]
+    assert (named.brand_name, named.series_name) == ("Example Trucks", "Hauler XR")
+    assert "Example Trucks Hauler XR" in named.summary()
+
+
+def test_profile_label_prefers_scs_names():
+    from modtutor.core.library import brand_of, profile_label
+    named = {"truck": "scania.r_2016", "brand_name": "Scania", "series_name": "R 2016"}
+    assert (brand_of(named), profile_label(named)) == ("Scania", "Scania R 2016")
+    bare = {"truck": "peterbilt.579"}
+    assert (brand_of(bare), profile_label(bare)) == ("Peterbilt", "Peterbilt 579")

@@ -1,0 +1,204 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_bar_painted@@",
+   "paint": "likely",
+   "type": "f_intake_bar",
+   "unit": "exc_aero.volvo.fh_2024.f_intake_bar"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_bar_painted@@",
+   "paint": "likely",
+   "type": "f_intake_bar",
+   "unit": "exc_aero_d.volvo.fh_2024.f_intake_bar"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_inlay_chs_painted@@",
+   "paint": "likely",
+   "type": "f_inlay_chs",
+   "unit": "paint_a.volvo.fh_2024.f_inlay_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "paint_a.volvo.fh_2024.f_intake_cab"
+  },
+  {
+   "display_name": null,
+   "name": null,
+   "paint": "likely",
+   "type": "f_intake_chs",
+   "unit": "paint_aero.volvo.fh_2024.f_intake_chs"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@f_intake_cab_painted_plastic@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "pnt_fgrd.volvo.fh_2024.f_intake_cab"
+  },
+  {
+   "display_name": null,
+   "name": null,
+   "paint": "likely",
+   "type": "f_intake_chs",
+   "unit": "pnt_fgrd.volvo.fh_2024.f_intake_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sunshld_painted@@",
+   "paint": "likely",
+   "type": "sunshld",
+   "unit": "shape1.volvo.fh_2024.sunshld"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.volvo.fh_2024.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape3.volvo.fh_2024.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape3_a.volvo.fh_2024.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_deflector_painted@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "stock.volvo.fh_2024.s_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_8x.volvo.fh_2024.r_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_8x_xxl.volvo.fh_2024.r_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_gt.volvo.fh_2024.r_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_gtxl.volvo.fh_2024.r_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_gtxxl.volvo.fh_2024.r_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_deflector_painted@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "stock_gtxxl.volvo.fh_2024.s_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "stock_slp.volvo.fh_2024.r_deflector"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Sleeper",
+   "name": "@@cabin_sleeper@@",
+   "unit": "l2h1.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Sleeper",
+   "name": "@@cabin_aero_sleeper@@",
+   "unit": "l2h1_aero.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Globetrotter",
+   "name": "@@cabin_globetrotter@@",
+   "unit": "l2h2.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Globetrotter",
+   "name": "@@cabin_aero_globetrotter@@",
+   "unit": "l2h2_aero.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Globetrotter XL",
+   "name": "@@cabin_globetrotter_xl@@",
+   "unit": "l2h3.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Globetrotter XL",
+   "name": "@@cabin_globetrotter_xl@@",
+   "unit": "l2h3_8x4.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Globetrotter XL",
+   "name": "@@cabin_aero_globetrotter_xl@@",
+   "unit": "l2h3_8x4_a.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Globetrotter XL",
+   "name": "@@cabin_aero_globetrotter_xl@@",
+   "unit": "l2h3_aero.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Globetrotter XXL",
+   "name": "@@cabin_globetrotter_xxl@@",
+   "unit": "l3h3.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Globetrotter XXL",
+   "name": "@@cabin_globetrotter_xxl@@",
+   "unit": "l3h3_8x4.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Globetrotter XXL",
+   "name": "@@cabin_aero_globetrotter_xxl@@",
+   "unit": "l3h3_8x4_a.volvo.fh_2024.cabin"
+  },
+  {
+   "display_name": "Aero Globetrotter XXL",
+   "name": "@@cabin_aero_globetrotter_xxl@@",
+   "unit": "l3h3_aero.volvo.fh_2024.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:07+00:00",
+ "stock": true,
+ "truck": "volvo.fh_2024"
+}

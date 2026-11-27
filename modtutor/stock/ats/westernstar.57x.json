@@ -1,0 +1,119 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.westernstar.57x.mudflaps"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng20_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng24_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng_fnd_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng_hlf_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint.westernstar.57x.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fl_mirror",
+   "unit": "paint.westernstar.57x.fl_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fr_mirror",
+   "unit": "paint.westernstar.57x.fr_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.westernstar.57x.mirror"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "fl_mirror",
+   "unit": "paint_chrome.westernstar.57x.fl_mirror"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "fr_mirror",
+   "unit": "paint_chrome.westernstar.57x.fr_mirror"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr12_fnd_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr16_fnd_pt.westernstar.57x.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr_pt.westernstar.57x.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.westernstar.57x.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper",
+   "name": "@@cabin_72in_sleeper@@",
+   "unit": "s72_rr.westernstar.57x.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:52+00:00",
+ "stock": true,
+ "truck": "westernstar.57x"
+}

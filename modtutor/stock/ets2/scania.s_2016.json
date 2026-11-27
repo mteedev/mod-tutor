@@ -1,0 +1,432 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "4x2_p.scania.s_2016.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "4x2_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock I",
+   "name": "@@sideskirt_painted_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock II",
+   "name": "@@sideskirt_painted_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8",
+   "name": "@@sideskirt_painted_v8@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_v8.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock I",
+   "name": "@@sideskirt_painted_v8_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_v8_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock II",
+   "name": "@@sideskirt_painted_v8_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_v8_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "6x2_p.scania.s_2016.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "6x2_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock I",
+   "name": "@@sideskirt_painted_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock II",
+   "name": "@@sideskirt_painted_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8",
+   "name": "@@sideskirt_painted_v8@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p_v8.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock I",
+   "name": "@@sideskirt_painted_v8_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p_v8_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock II",
+   "name": "@@sideskirt_painted_v8_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2_p_v8_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "6x2l_p.scania.s_2016.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "6x2l_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock I",
+   "name": "@@sideskirt_painted_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted & Stock II",
+   "name": "@@sideskirt_painted_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8",
+   "name": "@@sideskirt_painted_v8@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p_v8.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock I",
+   "name": "@@sideskirt_painted_v8_stock_i@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p_v8_1.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted V8 & Stock II",
+   "name": "@@sideskirt_painted_v8_stock_ii@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2l_p_v8_2.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "8x4_p.scania.s_2016.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "8x4_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "8x4_p.scania.s_2016.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@bumper_duty_painted@@",
+   "paint": "likely",
+   "type": "r_bumper",
+   "unit": "duty_p.scania.s_2016.r_bumper"
+  },
+  {
+   "display_name": "High 40mm Painted",
+   "name": "@@bumper_high_40mm_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "hgh_40mm_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "High Painted",
+   "name": "@@bumper_high_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "hgh_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "hgh_p.scania.s_2016.f_fender"
+  },
+  {
+   "display_name": "Painted, Blind Spot Sensor",
+   "name": "@@fender_painted_blind_spot_sensor@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "hgh_p_s.scania.s_2016.f_fender"
+  },
+  {
+   "display_name": "Painted II, Blind Spot Sensor",
+   "name": "@@fender_painted_ii_blind_spot_sensor@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "hgh_p_s2.scania.s_2016.f_fender"
+  },
+  {
+   "display_name": "Low 40mm Painted",
+   "name": "@@bumper_low_40mm_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "low_40mm_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "Low, Painted",
+   "name": "@@r_fendr_top_low_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "low_4x2_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Low, Painted",
+   "name": "@@r_fendr_top_low_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "low_6x2_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Low, Painted",
+   "name": "@@r_fendr_top_low_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "low_6x2l_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Low, Painted",
+   "name": "@@r_fendr_top_low_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "low_8x4_p.scania.s_2016.r_fendr_top"
+  },
+  {
+   "display_name": "Low Painted",
+   "name": "@@bumper_low_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "low_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "Painted 40mm",
+   "name": "@@bumper_painted_40mm@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "mid_40mm_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "mid_p.scania.s_2016.f_bumper"
+  },
+  {
+   "display_name": "Painted, Modern",
+   "name": "@@f_light_top_painted_modern@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "mod_nrm_pnt.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted, Modern, V8",
+   "name": "@@f_light_top_painted_modern_v8@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "mod_nrm_v8p.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted, Modern",
+   "name": "@@f_light_top_painted_modern@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "mod_pnt.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted, Modern, V8",
+   "name": "@@f_light_top_painted_modern_v8@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "mod_v8_pnt.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "f_mirror",
+   "unit": "painted.scania.s_2016.f_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "painted.scania.s_2016.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "s_mirror",
+   "unit": "painted.scania.s_2016.s_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fendr_chs",
+   "unit": "pnt.scania.s_2016.f_fendr_chs"
+  },
+  {
+   "display_name": "Exclusive Painted",
+   "name": "@@f_light_chs_exclusive_painted@@",
+   "paint": "likely",
+   "type": "f_light_chs",
+   "unit": "shape1_p.scania.s_2016.f_light_chs"
+  },
+  {
+   "display_name": "Stock Painted",
+   "name": "@@f_light_chs_stock_painted@@",
+   "paint": "likely",
+   "type": "f_light_chs",
+   "unit": "shape2_p.scania.s_2016.f_light_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_light_top_painted@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "stk_nrm_p.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "stock_p.scania.s_2016.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "stock_p.scania.s_2016.f_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_light_top_painted@@",
+   "paint": "likely",
+   "type": "f_light_top",
+   "unit": "stock_p.scania.s_2016.f_light_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "r_bumper",
+   "unit": "stock_p.scania.s_2016.r_bumper"
+  },
+  {
+   "display_name": "Painted, Blind Spot Sensor",
+   "name": "@@fender_painted_blind_spot_sensor@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "stock_p_s.scania.s_2016.f_fender"
+  },
+  {
+   "display_name": "Painted II, Blind Spot Sensor",
+   "name": "@@fender_painted_ii_blind_spot_sensor@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "stock_p_s2.scania.s_2016.f_fender"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "High Roof",
+   "name": "@@cabin_high_roof@@",
+   "unit": "highline.scania.s_2016.cabin"
+  },
+  {
+   "display_name": "High Roof",
+   "name": "@@cabin_high_roof@@",
+   "unit": "highline_8x4.scania.s_2016.cabin"
+  },
+  {
+   "display_name": "Normal Roof",
+   "name": "@@cabin_normal_roof@@",
+   "unit": "normal.scania.s_2016.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:02+00:00",
+ "stock": true,
+ "truck": "scania.s_2016"
+}

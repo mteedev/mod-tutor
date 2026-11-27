@@ -1,0 +1,61 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted II",
+   "name": "@@sideflares_painted_ii@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "pn_def_lng.intnational.9900i.sideflares"
+  },
+  {
+   "display_name": "Painted II",
+   "name": "@@sideflares_painted_ii@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "pn_def_mid.intnational.9900i.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "pn_lng.intnational.9900i.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "pn_mid.intnational.9900i.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "pn_shr.intnational.9900i.sideflares"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.intnational.9900i.cabin"
+  },
+  {
+   "display_name": "51\" Sleeper",
+   "name": "@@cabin_51in_sleeper@@",
+   "unit": "s51.intnational.9900i.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper",
+   "name": "@@cabin_72in_sleeper@@",
+   "unit": "s72.intnational.9900i.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:33+00:00",
+ "stock": true,
+ "truck": "intnational.9900i"
+}

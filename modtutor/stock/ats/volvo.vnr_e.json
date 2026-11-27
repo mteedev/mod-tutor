@@ -1,0 +1,15 @@
+{
+ "accessories": [],
+ "cabins": [
+  {
+   "display_name": "300",
+   "name": "@@cabin_300@@",
+   "unit": "day.volvo.vnr_e.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:50+00:00",
+ "stock": true,
+ "truck": "volvo.vnr_e"
+}

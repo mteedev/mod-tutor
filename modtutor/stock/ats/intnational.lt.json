@@ -1,0 +1,152 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_paint.intnational.lt.mudflaps"
+  },
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt_6x4.intnational.lt.mudflaps"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng_fpn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted Chromed",
+   "name": "@@sideskirt_duty_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng_fpn_ch.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng_pn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted S13",
+   "name": "@@sideskirt_painted_s13@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng_pn_s13.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted Chromed",
+   "name": "@@bumper_painted_chromed@@",
+   "paint": "check",
+   "type": "bumper",
+   "unit": "lux.intnational.lt.bumper"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid_fpn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted Chromed",
+   "name": "@@sideskirt_duty_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid_fpn_ch.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid_pn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted S13",
+   "name": "@@sideskirt_painted_s13@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid_pn_s13.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint.intnational.lt.bumper"
+  },
+  {
+   "display_name": "Painted S13 Plastic",
+   "name": "@@bumper_painted_s13_plastic@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint_pl_s13.intnational.lt.bumper"
+  },
+  {
+   "display_name": "Painted S13",
+   "name": "@@bumper_painted_s13@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint_s13.intnational.lt.bumper"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@sideskirt_duty_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr_fpn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Duty Painted Chromed",
+   "name": "@@sideskirt_duty_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr_fpn_ch.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr_pn.intnational.lt.sideskirt"
+  },
+  {
+   "display_name": "Painted S13",
+   "name": "@@sideskirt_painted_s13@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr_pn_s13.intnational.lt.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.intnational.lt.cabin"
+  },
+  {
+   "display_name": "Hi-Rise Sleeper",
+   "name": "@@cabin_hi_dash_rise_sleeper@@",
+   "unit": "hirise.intnational.lt.cabin"
+  },
+  {
+   "display_name": "Sky-Rise Sleeper",
+   "name": "@@cabin_sky_rise_sleeper@@",
+   "unit": "skyrise.intnational.lt.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:34+00:00",
+ "stock": true,
+ "truck": "intnational.lt"
+}

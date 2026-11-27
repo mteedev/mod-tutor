@@ -1,0 +1,208 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "paint.volvo.vnl2018.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fl_mirror",
+   "unit": "paint.volvo.vnl2018.fl_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fr_mirror",
+   "unit": "paint.volvo.vnl2018.fr_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.volvo.vnl2018.mirror"
+  },
+  {
+   "display_name": "Painted, Exclusive",
+   "name": "@@mudguard_painted_exclusive@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint.volvo.vnl2018.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "s_mirror",
+   "unit": "paint.volvo.vnl2018.s_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint_b.volvo.vnl2018.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint_b.volvo.vnl2018.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint_b_w.volvo.vnl2018.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint_chr.volvo.vnl2018.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "s_mirror",
+   "unit": "paint_chr.volvo.vnl2018.s_mirror"
+  },
+  {
+   "display_name": "Painted, Exclusive",
+   "name": "@@mudguard_painted_exclusive@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint_w.volvo.vnl2018.mudguard"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2b_aero.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2b_aero_l.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2b_aero_w.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2w_aero.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2w_aero_l.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted & Plastic",
+   "name": "@@mudflap_aero_painted_plastic@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pnt2w_aero_w.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@doorhndl_painted_chromed@@",
+   "paint": "check",
+   "type": "doorhndl",
+   "unit": "pnt_chr.volvo.vnl2018.doorhndl"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntb_aero.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntb_aero_l.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntb_aero_w.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntw_aero.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntw_aero_l.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Aero, Painted",
+   "name": "@@mudflap_aero_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "pntw_aero_w.volvo.vnl2018.mudflaps"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@cabdefl_painted@@",
+   "paint": "likely",
+   "type": "cabdefl",
+   "unit": "wing_pnt_860.volvo.vnl2018.cabdefl"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "300",
+   "name": "@@cabin_300@@",
+   "unit": "day.volvo.vnl2018.cabin"
+  },
+  {
+   "display_name": "740",
+   "name": "@@cabin_740@@",
+   "unit": "s740.volvo.vnl2018.cabin"
+  },
+  {
+   "display_name": "860",
+   "name": "@@cabin_860@@",
+   "unit": "s860.volvo.vnl2018.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:48+00:00",
+ "stock": true,
+ "truck": "volvo.vnl2018"
+}

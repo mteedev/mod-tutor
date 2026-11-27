@@ -1,0 +1,47 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.daf.xf_euro6.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape2.daf.xf_euro6.mirror"
+  },
+  {
+   "display_name": "Painted Extension",
+   "name": "@@fender_painted_extension@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "stock_ext.daf.xf_euro6.f_fender"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Space",
+   "name": "@@cabin_space@@",
+   "unit": "space.daf.xf_euro6.cabin"
+  },
+  {
+   "display_name": "Space Aero",
+   "name": "@@cabin_space_aero@@",
+   "unit": "spacespoiler.daf.xf_euro6.cabin"
+  },
+  {
+   "display_name": "Super Space",
+   "name": "@@cabin_super_space@@",
+   "unit": "superspace.daf.xf_euro6.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:05:59+00:00",
+ "stock": true,
+ "truck": "daf.xf_euro6"
+}

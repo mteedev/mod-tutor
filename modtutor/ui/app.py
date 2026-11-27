@@ -51,12 +51,13 @@ class StageStrip(QWidget):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, app: QApplication, profiles_root: Optional[str] = None):
+    def __init__(self, app: QApplication, profiles_root: Optional[str] = None,
+                 bundled_root="default"):
         super().__init__()
         self.app = app
         self.setWindowTitle(APP_NAME)
         self.resize(1200, 760)
-        self.project = Project(profiles_root)
+        self.project = Project(profiles_root, bundled_root)
         self.strip = StageStrip()
         self.pages = QStackedWidget()
         self.stages = [TruckStage(self.project), SkinStage(self.project),

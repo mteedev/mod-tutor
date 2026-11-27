@@ -1,0 +1,252 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted Cover",
+   "name": "@@sideskirt_painted_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2shp.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2side1p.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted, 2024",
+   "name": "@@sideskirt_painted_2024@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2side1p24.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Gray Cover",
+   "name": "@@sideskirt_painted_plastic_gray_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2side2pg.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Cover",
+   "name": "@@sideskirt_painted_plastic_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2side3.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted Cover",
+   "name": "@@sideskirt_painted_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x24shp.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x24side1p.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted, 2024",
+   "name": "@@sideskirt_painted_2024@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x24side1p24.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Gray Cover",
+   "name": "@@sideskirt_painted_plastic_gray_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x24side2pg.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Cover",
+   "name": "@@sideskirt_painted_plastic_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x24side3.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted Cover",
+   "name": "@@sideskirt_painted_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2shp.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2side1p.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted, 2024",
+   "name": "@@sideskirt_painted_2024@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2side1p24.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Gray Cover",
+   "name": "@@sideskirt_painted_plastic_gray_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2side2pg.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted & Plastic Cover",
+   "name": "@@sideskirt_painted_plastic_cover@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "6x2side3.renault.t.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_chs_painted@@",
+   "paint": "likely",
+   "type": "f_intake_chs",
+   "unit": "paint.renault.t.f_intake_chs"
+  },
+  {
+   "display_name": "Painted Evolution",
+   "name": "@@bumper_painted_evolution@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "paint_evo.renault.t.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "painthi.renault.t.f_intake_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_deflector_painted@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "painthi.renault.t.s_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_deflector_painted@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "paintlow.renault.t.s_deflector"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@fender_painted_plastic@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "pnt_hi.renault.t.f_fender_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "pnt_hi.renault.t.r_deflector"
+  },
+  {
+   "display_name": "Painted & Plastic Evolution",
+   "name": "@@fender_painted_plastic_evolution@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "pnt_hi_evo.renault.t.f_fender_cab"
+  },
+  {
+   "display_name": "Painted & Plastic, Evolution",
+   "name": "@@s_deflector_painted_plastic_evolution@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "pnt_hi_evo.renault.t.s_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_deflector_painted@@",
+   "paint": "likely",
+   "type": "r_deflector",
+   "unit": "pnt_low.renault.t.r_deflector"
+  },
+  {
+   "display_name": "Painted & Plastic, Evolution",
+   "name": "@@s_deflector_painted_plastic_evolution@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "pnt_low_evo.renault.t.s_deflector"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@bumper_painted_plastic@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "semi.renault.t.f_bumper"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@fender_painted_plastic@@",
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "semi.renault.t.f_fender_chs"
+  },
+  {
+   "display_name": "Painted & Plastic Evolution",
+   "name": "@@bumper_painted_plastic_evolution@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "semi_evo.renault.t.f_bumper"
+  },
+  {
+   "display_name": "Painted & Plastic Evolution",
+   "name": "@@fender_painted_plastic_evolution@@",
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "semi_evo.renault.t.f_fender_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.renault.t.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape2.renault.t.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sunshld_painted@@",
+   "paint": "likely",
+   "type": "sunshld",
+   "unit": "shape2.renault.t.sunshld"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "High Sleeper",
+   "name": "@@cabin_high_sleeper@@",
+   "unit": "high_sleeper.renault.t.cabin"
+  },
+  {
+   "display_name": "Sleeper",
+   "name": "@@cabin_sleeper@@",
+   "unit": "sleeper.renault.t.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:01+00:00",
+ "stock": true,
+ "truck": "renault.t"
+}

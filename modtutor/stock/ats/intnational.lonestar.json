@@ -1,0 +1,47 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "day_paint.intnational.lonestar.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "hi_paint.intnational.lonestar.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "sky_paint.intnational.lonestar.sideflares"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.intnational.lonestar.cabin"
+  },
+  {
+   "display_name": "Hi-Rise Sleeper",
+   "name": "@@cabin_hi_dash_rise_sleeper@@",
+   "unit": "hirise.intnational.lonestar.cabin"
+  },
+  {
+   "display_name": "Sky-Rise Sleeper",
+   "name": "@@cabin_sky_rise_sleeper@@",
+   "unit": "skyrise.intnational.lonestar.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:33+00:00",
+ "stock": true,
+ "truck": "intnational.lonestar"
+}

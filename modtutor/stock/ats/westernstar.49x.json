@@ -1,0 +1,209 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint.westernstar.49x.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_grill_painted@@",
+   "paint": "likely",
+   "type": "f_grill",
+   "unit": "paint.westernstar.49x.f_grill"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fl_mirror",
+   "unit": "paint.westernstar.49x.fl_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fr_mirror",
+   "unit": "paint.westernstar.49x.fr_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.westernstar.49x.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint.westernstar.49x.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "s_mirror",
+   "unit": "paint.westernstar.49x.s_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "paint.westernstar.49x.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@slp_vent_painted@@",
+   "paint": "likely",
+   "type": "slp_vent",
+   "unit": "paint.westernstar.49x.slp_vent"
+  },
+  {
+   "display_name": "Standard",
+   "name": "@@sunshield_standard@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "paint.westernstar.49x.sunshield"
+  },
+  {
+   "display_name": "Painted II",
+   "name": "@@bumper_painted_ii@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint2_sb.westernstar.49x.bumper"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "fl_mirror",
+   "unit": "paint_chrome.westernstar.49x.fl_mirror"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "fr_mirror",
+   "unit": "paint_chrome.westernstar.49x.fr_mirror"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@doorhndl_painted_plastic@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "paint_plast.westernstar.49x.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "paint_s48.westernstar.49x.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideflares_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "paint_s72.westernstar.49x.sideflares"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint_sb.westernstar.49x.bumper"
+  },
+  {
+   "display_name": "Standard",
+   "name": "@@sunshield_standard@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "paint_slp.westernstar.49x.sunshield"
+  },
+  {
+   "display_name": "Painted White",
+   "name": "@@mudguard_painted_white@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint_white.westernstar.49x.mudguard"
+  },
+  {
+   "display_name": "Painted Logo",
+   "name": "@@mudguard_painted_logo@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paintw.westernstar.49x.mudguard"
+  },
+  {
+   "display_name": "Painted White Logo",
+   "name": "@@mudguard_painted_white_logo@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paintw_wht.westernstar.49x.mudguard"
+  },
+  {
+   "display_name": "Painted II Logger",
+   "name": "@@bumper_painted_ii_logger@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt2_log_sb.westernstar.49x.bumper"
+  },
+  {
+   "display_name": "Painted Logger",
+   "name": "@@bumper_painted_logger@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt_log.westernstar.49x.bumper"
+  },
+  {
+   "display_name": "Painted Logger",
+   "name": "@@bumper_painted_logger@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt_log_sb.westernstar.49x.bumper"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.westernstar.49x.cabin"
+  },
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "daysb.westernstar.49x.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48.westernstar.49x.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48sb.westernstar.49x.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper",
+   "name": "@@cabin_72in_sleeper@@",
+   "unit": "s72.westernstar.49x.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper",
+   "name": "@@cabin_72in_sleeper@@",
+   "unit": "s72sb.westernstar.49x.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:51+00:00",
+ "stock": true,
+ "truck": "westernstar.49x"
+}

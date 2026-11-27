@@ -1,0 +1,75 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.mack.pinnacle.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint.mack.pinnacle.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@slp_vent_painted@@",
+   "paint": "likely",
+   "type": "slp_vent",
+   "unit": "paint.mack.pinnacle.slp_vent"
+  },
+  {
+   "display_name": "Standard",
+   "name": "@@sunshield_standard@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "paint.mack.pinnacle.sunshield"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "s_mirror",
+   "unit": "paint01.mack.pinnacle.s_mirror"
+  },
+  {
+   "display_name": "Chromed Sunshield Lights",
+   "name": "@@sunshield_chromed_sunshield_lights@@",
+   "paint": "check",
+   "type": "sunshield",
+   "unit": "s70_pnt_chr.mack.pinnacle.sunshield"
+  },
+  {
+   "display_name": "Standard Sunshield Lights",
+   "name": "@@sunshield_standard_sunshield_lights@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "s70_pnt_std.mack.pinnacle.sunshield"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.mack.pinnacle.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48.mack.pinnacle.cabin"
+  },
+  {
+   "display_name": "70\" Sleeper",
+   "name": "@@cabin_70in_sleeper@@",
+   "unit": "s70.mack.pinnacle.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:38+00:00",
+ "stock": true,
+ "truck": "mack.pinnacle"
+}

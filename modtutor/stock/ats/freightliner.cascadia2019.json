@@ -1,0 +1,143 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.freightliner.cascadia2019.mudflaps"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@bumper_aero_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "aero_pt.freightliner.cascadia2019.bumper"
+  },
+  {
+   "display_name": "Aero Painted 2020",
+   "name": "@@bumper_aero_painted_2020@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "aero_pt20.freightliner.cascadia2019.bumper"
+  },
+  {
+   "display_name": "Aero Painted, Fog Lights 2020",
+   "name": "@@bumper_aero_painted_fog_lights_2020@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "fog_a_pt20.freightliner.cascadia2019.bumper"
+  },
+  {
+   "display_name": "Aero Painted, Fog Lights",
+   "name": "@@bumper_aero_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "fog_aero_pt.freightliner.cascadia2019.bumper"
+  },
+  {
+   "display_name": "Painted, Fog Lights",
+   "name": "@@bumper_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "fog_std_pt.freightliner.cascadia2019.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng200_pt.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng200_pt_a.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng240_pt.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng240_pt_a.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid200_pt.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid200_pt_a.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid220_pt.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid220_pt_a.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr160_pt.freightliner.cascadia2019.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "std_pt.freightliner.cascadia2019.bumper"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.freightliner.cascadia2019.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48.freightliner.cascadia2019.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper RR",
+   "name": "@@cabin_72in_sleeper_rr@@",
+   "unit": "s72_rr.freightliner.cascadia2019.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper XT",
+   "name": "@@cabin_72in_sleeper_xt@@",
+   "unit": "s72_xt.freightliner.cascadia2019.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:30+00:00",
+ "stock": true,
+ "truck": "freightliner.cascadia2019"
+}

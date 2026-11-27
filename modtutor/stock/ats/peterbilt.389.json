@@ -1,0 +1,54 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape02a.peterbilt.389.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape02b.peterbilt.389.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape02c.peterbilt.389.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape03.peterbilt.389.mirror"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "duty.peterbilt.389.cabin"
+  },
+  {
+   "display_name": "Ultra Cab Sleeper",
+   "name": "@@cabin_ultra_cab_sleeper@@",
+   "unit": "exclusive.peterbilt.389.cabin"
+  },
+  {
+   "display_name": "Low Roof Sleeper",
+   "name": "@@cabin_low_roof_sleeper@@",
+   "unit": "standard.peterbilt.389.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:41+00:00",
+ "stock": true,
+ "truck": "peterbilt.389"
+}

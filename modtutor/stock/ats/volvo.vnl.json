@@ -1,0 +1,61 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.volvo.vnl.mudflaps"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@doorhndl_painted_chromed@@",
+   "paint": "check",
+   "type": "doorhndl",
+   "unit": "shape03.volvo.vnl.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape04.volvo.vnl.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape04.volvo.vnl.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "shape12.volvo.vnl.mudguard"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "300",
+   "name": "@@cabin_300@@",
+   "unit": "duty.volvo.vnl.cabin"
+  },
+  {
+   "display_name": "780",
+   "name": "@@cabin_780@@",
+   "unit": "exclusive.volvo.vnl.cabin"
+  },
+  {
+   "display_name": "730",
+   "name": "@@cabin_730@@",
+   "unit": "standard.volvo.vnl.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:49+00:00",
+ "stock": true,
+ "truck": "volvo.vnl"
+}

@@ -12,3 +12,6 @@ ui = ["PySide6-Essentials>=6.8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+modtutor = ["stock/*/*.json"]

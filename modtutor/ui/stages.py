@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDial
                                QListWidgetItem, QPushButton, QRadioButton, QSplitter,
                                QVBoxLayout, QWidget)
 
-from modtutor.core.library import cabin_label, make_of, stock_profiles, truck_label
+from modtutor.core.library import (brand_of, cabin_label, mod_label, profile_label,
+                                   remember_mod, remembered_mods, stock_profiles)
 from modtutor.core.paintjob import (BuildError, ID_RULES, NAME_RULES, PaintJobSpec,
                                     check_id, load_skin, paint_job_text)
 from modtutor.core.scan import GAMES, scan_source
@@ -46,8 +47,10 @@ def hex_to_rgb01(color: QColor) -> tuple:
 class Project:
     """Everything the stages fill in together."""
 
-    def __init__(self, profiles_root: Optional[str] = None):
+    def __init__(self, profiles_root: Optional[str] = None, bundled_root="default"):
+        from modtutor.core.library import BUNDLED_ROOT
         self.profiles_root = profiles_root
+        self.bundled_root = BUNDLED_ROOT if bundled_root == "default" else bundled_root
         game = settings().value("last_game", "")
         self.game = game if game in GAMES else ""
         self.source = "stock"             # "stock" or "mod"
@@ -234,12 +237,11 @@ class TruckStage(Stage):
         self.project.source = source
         self.project.profile = None
         self.project.spec.truck, self.project.spec.cabins = "", []
-        self.mod_profiles = []
         self.fill_trucks()
         self.fill_cabins()
         self.refresh()
 
-    def fill_trucks(self, profiles: Optional[list] = None) -> None:
+    def fill_trucks(self) -> None:
         stock = self.project.source == "stock"
         self.search.setVisible(stock)
         self.scan_row.setVisible(not stock)
@@ -251,19 +253,20 @@ class TruckStage(Stage):
             message = "Pick the game first."
             profiles = []
         elif stock:
-            profiles = stock_profiles(game, self.project.profiles_root)
+            profiles = stock_profiles(game, self.project.profiles_root, self.project.bundled_root)
             if not profiles:
                 message = (f"No stock {GAME_SHORT[game]} trucks yet. They're made by "
                            f"scanning the game's own files. Meanwhile, the Mod route works.")
         else:
-            profiles = profiles if profiles is not None else getattr(self, "mod_profiles", [])
+            profiles = remembered_mods(game, self.project.profiles_root)
             if not profiles:
-                message = f"Scan a {GAME_SHORT[game]} truck mod: a .scs, .zip or folder."
+                message = (f"Scan a {GAME_SHORT[game]} truck mod: a .scs, .zip or folder. "
+                           f"Mod Tutor remembers it, so you only scan once.")
         bold = QFont()
         bold.setBold(True)
         last_make = None
         for prof in profiles:
-            make = make_of(prof["truck"])
+            make = brand_of(prof)
             if stock and make != last_make:
                 head = QListWidgetItem(make)
                 head.setFlags(Qt.NoItemFlags)
@@ -271,10 +274,10 @@ class TruckStage(Stage):
                 head.setData(Qt.UserRole + 1, "header")
                 self.truck_list.addItem(head)
                 last_make = make
-            item = QListWidgetItem(f"  {truck_label(prof['truck'])}" if stock
-                                   else truck_label(prof["truck"]))
+            item = QListWidgetItem(f"  {profile_label(prof)}" if stock else mod_label(prof))
             item.setData(Qt.UserRole, prof)
-            item.setToolTip(prof["truck"])
+            item.setToolTip(prof["truck"] + (f"\nRead from: {prof['mod_path']}"
+                                              if prof.get("mod_path") else ""))
             self.truck_list.addItem(item)
         self.truck_list.blockSignals(False)
         self.truck_empty.setText(message)
@@ -360,10 +363,14 @@ class TruckStage(Stage):
             node.set_error("No trucks in that mod (nothing under /def/vehicle/truck/).")
             return
         node.set_error("")
-        self.mod_profiles = profiles
-        self.fill_trucks(profiles)
-        if len(profiles) == 1:
-            self.truck_list.setCurrentRow(0)
+        saved = remember_mod(profiles, path, self.project.game, self.project.profiles_root)
+        self.fill_trucks()
+        wanted = {(p["truck"], p["mod_path"]) for p in saved}
+        hits = [i for i in range(self.truck_list.count())
+                if (lambda d: d and (d["truck"], d.get("mod_path")) in wanted)(
+                    self.truck_list.item(i).data(Qt.UserRole))]
+        if len(hits) == 1:
+            self.truck_list.setCurrentRow(hits[0])
         self.refresh()
 
     def check(self) -> str:

@@ -1,0 +1,35 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@doorhndl_painted_chromed@@",
+   "paint": "check",
+   "type": "doorhndl",
+   "unit": "shape2.renault.premium.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "stock1.renault.premium.mirror"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "High Roof",
+   "name": "@@cabin_high_roof@@",
+   "unit": "higher.renault.premium.cabin"
+  },
+  {
+   "display_name": "Normal Roof",
+   "name": "@@cabin_normal_roof@@",
+   "unit": "normal.renault.premium.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:01+00:00",
+ "stock": true,
+ "truck": "renault.premium"
+}

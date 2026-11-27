@@ -1,0 +1,40 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.kenworth.t680.mudflaps"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "shape02.kenworth.t680.bumper"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "duty.kenworth.t680.cabin"
+  },
+  {
+   "display_name": "Hi Rise Sleeper",
+   "name": "@@cabin_hi_rise_sleeper@@",
+   "unit": "exclusive.kenworth.t680.cabin"
+  },
+  {
+   "display_name": "Mid Roof Sleeper",
+   "name": "@@cabin_mid_roof_sleeper@@",
+   "unit": "standard.kenworth.t680.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:35+00:00",
+ "stock": true,
+ "truck": "kenworth.t680"
+}

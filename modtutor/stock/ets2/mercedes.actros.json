@@ -1,0 +1,124 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@cor_def_painted@@",
+   "paint": "likely",
+   "type": "cor_def",
+   "unit": "paint_a.mercedes.actros.cor_def"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "paint_a.mercedes.actros.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "paint_a.mercedes.actros.f_fender_cab"
+  },
+  {
+   "display_name": null,
+   "name": null,
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "paint_a.mercedes.actros.f_fender_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "paint_a.mercedes.actros.f_intake_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "paint_b_c.mercedes.actros.f_intake_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@cor_def_painted@@",
+   "paint": "likely",
+   "type": "cor_def",
+   "unit": "paint_bc.mercedes.actros.cor_def"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "paint_bc.mercedes.actros.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "paint_bc.mercedes.actros.f_fender_cab"
+  },
+  {
+   "display_name": null,
+   "name": null,
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "paint_bc.mercedes.actros.f_fender_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape1.mercedes.actros.mirror"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@doorhndl_painted_chromed@@",
+   "paint": "check",
+   "type": "doorhndl",
+   "unit": "shape3.mercedes.actros.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "stock_4x2.mercedes.actros.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "stock_6x2_4.mercedes.actros.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "High Roof Sleeper",
+   "name": "@@cabin_high_roof_sleeper@@",
+   "unit": "cabin_l.mercedes.actros.cabin"
+  },
+  {
+   "display_name": "Low Roof Sleeper",
+   "name": "@@cabin_low_roof_sleeper@@",
+   "unit": "cabin_l_lw.mercedes.actros.cabin"
+  },
+  {
+   "display_name": "MegaSpace",
+   "name": "@@cabin_megaspace@@",
+   "unit": "megaspace.mercedes.actros.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:00+00:00",
+ "stock": true,
+ "truck": "mercedes.actros"
+}

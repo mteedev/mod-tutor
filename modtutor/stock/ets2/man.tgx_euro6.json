@@ -1,0 +1,222 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@cor_def_painted@@",
+   "paint": "likely",
+   "type": "cor_def",
+   "unit": "paint.man.tgx_euro6.cor_def"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "paint.man.tgx_euro6.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "paint.man.tgx_euro6.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_bar_painted@@",
+   "paint": "likely",
+   "type": "f_intake_bar",
+   "unit": "paint.man.tgx_euro6.f_intake_bar"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "paint.man.tgx_euro6.f_intake_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_wnd_frame_painted@@",
+   "paint": "likely",
+   "type": "f_wnd_frame",
+   "unit": "paint.man.tgx_euro6.f_wnd_frame"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.man.tgx_euro6.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_panel_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "paint.man.tgx_euro6.s_panel"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@s_strip_painted@@",
+   "paint": "likely",
+   "type": "s_strip",
+   "unit": "paint.man.tgx_euro6.s_strip"
+  },
+  {
+   "display_name": "Painted & Chromed 2019",
+   "name": "@@bumper_painted_chromed_2019@@",
+   "paint": "check",
+   "type": "f_bumper",
+   "unit": "paint_19.man.tgx_euro6.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_4x2.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_4x2.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_4x2.man.tgx_euro6.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_6x22.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_6x22.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_6x22.man.tgx_euro6.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_6x24.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_6x24.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_6x24.man.tgx_euro6.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_6x2_2.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_6x2_2.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_6x2_2.man.tgx_euro6.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_6x4.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_6x4.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_6x4.man.tgx_euro6.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "paint_8x4.man.tgx_euro6.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "paint_8x4.man.tgx_euro6.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "paint_8x4.man.tgx_euro6.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "XL",
+   "name": "@@cabin_xl@@",
+   "unit": "xl_cab.man.tgx_euro6.cabin"
+  },
+  {
+   "display_name": "XLX",
+   "name": "@@cabin_xlx@@",
+   "unit": "xlx_cab.man.tgx_euro6.cabin"
+  },
+  {
+   "display_name": "XXL",
+   "name": "@@cabin_xxl@@",
+   "unit": "xxl_cab.man.tgx_euro6.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:00+00:00",
+ "stock": true,
+ "truck": "man.tgx_euro6"
+}

@@ -1,0 +1,222 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted, Aero",
+   "name": "@@sideskirt_painted_aero@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p.man.tgx_2020.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p_e.man.tgx_2020.sideskirt"
+  },
+  {
+   "display_name": "Painted, Camera",
+   "name": "@@mirror_painted_camera@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "cam_pnt.man.tgx_2020.mirror"
+  },
+  {
+   "display_name": "Painted, Camera",
+   "name": "@@mirror_painted_camera@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "cam_pnt_gn.man.tgx_2020.mirror"
+  },
+  {
+   "display_name": "Painted, Aero",
+   "name": "@@sideskirt_painted_aero@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "fender_p.man.tgx_2020.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "fender_p_e.man.tgx_2020.sideskirt"
+  },
+  {
+   "display_name": "LED Painted",
+   "name": "@@r_light_led_painted@@",
+   "paint": "likely",
+   "type": "r_light",
+   "unit": "led_pnt.man.tgx_2020.r_light"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_light_painted@@",
+   "paint": "likely",
+   "type": "r_light",
+   "unit": "old_pnt.man.tgx_2020.r_light"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@b_detector_painted@@",
+   "paint": "likely",
+   "type": "b_detector",
+   "unit": "pnt.man.tgx_2020.b_detector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@cor_def_painted@@",
+   "paint": "likely",
+   "type": "cor_def",
+   "unit": "pnt.man.tgx_2020.cor_def"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "pnt.man.tgx_2020.f_fender_cab"
+  },
+  {
+   "display_name": "Stock",
+   "name": "@@s_deflector_stock@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "pnt.man.tgx_2020.s_deflector"
+  },
+  {
+   "display_name": "Stock II",
+   "name": "@@s_deflector_stock_ii@@",
+   "paint": "likely",
+   "type": "s_deflector",
+   "unit": "pnt_2024.man.tgx_2020.s_deflector"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "pnt_4x2.man.tgx_2020.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "pnt_4x2.man.tgx_2020.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "pnt_6x22.man.tgx_2020.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "pnt_6x22.man.tgx_2020.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "pnt_6x4.man.tgx_2020.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "pnt_6x4.man.tgx_2020.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "pnt_8x4.man.tgx_2020.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@r_fendr_top_painted@@",
+   "paint": "likely",
+   "type": "r_fendr_top",
+   "unit": "pnt_8x4.man.tgx_2020.r_fendr_top"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "pnt_duty.man.tgx_2020.f_fender_chs"
+  },
+  {
+   "display_name": "Painted & Plastic",
+   "name": "@@fender_painted_plastic@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "pnt_pla.man.tgx_2020.f_fender_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "pnt_pla.man.tgx_2020.mirror"
+  },
+  {
+   "display_name": "Painted, Sensor",
+   "name": "@@mirror_painted_sensor@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "pnt_pla_bs.man.tgx_2020.mirror"
+  },
+  {
+   "display_name": "Duty Painted",
+   "name": "@@bumper_duty_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "pnt_pla_duty.man.tgx_2020.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "pnt_pla_std.man.tgx_2020.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "pnt_std.man.tgx_2020.f_fender_chs"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "GM",
+   "name": "@@cabin_gm@@",
+   "unit": "gm.man.tgx_2020.cabin"
+  },
+  {
+   "display_name": "GN",
+   "name": "@@cabin_gn@@",
+   "unit": "gn.man.tgx_2020.cabin"
+  },
+  {
+   "display_name": "GX",
+   "name": "@@cabin_gx@@",
+   "unit": "gx.man.tgx_2020.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:05+00:00",
+ "stock": true,
+ "truck": "man.tgx_2020"
+}

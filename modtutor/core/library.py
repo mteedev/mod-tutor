@@ -36,9 +36,16 @@ def profiles_dir(game: str, root: Optional[str] = None) -> str:
     return os.path.join(root or os.path.join(data_dir(), "profiles"), game)
 
 
-def stock_profiles(game: str, root: Optional[str] = None) -> list:
-    """All saved profiles for a game, sorted by make then model. Unreadable files are skipped."""
-    folder = profiles_dir(game, root)
+BUNDLED_ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stock")
+
+# What a shipped stock profile keeps: enough to skin, nothing from SCS's content
+STOCK_TOP_KEYS = ("truck", "game", "profile_version", "scanned", "info", "brand_name",
+                  "series_name", "cabins", "accessories", "stock")
+STOCK_CABIN_KEYS = ("unit", "name", "display_name")
+STOCK_ACCESSORY_KEYS = ("unit", "name", "display_name", "type", "paint")
+
+
+def _read_folder(folder: str) -> list:
     found = []
     if os.path.isdir(folder):
         for name in sorted(os.listdir(folder)):
@@ -49,9 +56,101 @@ def stock_profiles(game: str, root: Optional[str] = None) -> list:
                     prof = json.load(fh)
             except (OSError, ValueError):
                 continue
-            if isinstance(prof, dict) and prof.get("truck") and prof.get("cabins") is not None:
+            if isinstance(prof, dict) and prof.get("truck") and prof.get("cabins"):
                 found.append(prof)
-    return sorted(found, key=lambda p: (make_of(p["truck"]), truck_label(p["truck"])))
+    return found
+
+
+def _sorted(profiles: list) -> list:
+    return sorted(profiles, key=lambda p: (brand_of(p).lower(), profile_label(p).lower()))
+
+
+def stock_profiles(game: str, root: Optional[str] = None,
+                   bundled_root: Optional[str] = BUNDLED_ROOT) -> list:
+    """Stock trucks for a game: the ones shipped with Mod Tutor, plus any you scanned
+    yourself (yours win, so a fresh scan after a game update takes over)."""
+    by_truck = {}
+    if bundled_root:
+        for prof in _read_folder(os.path.join(bundled_root, game)):
+            by_truck[prof["truck"]] = dict(prof, origin="shipped")
+    for prof in _read_folder(profiles_dir(game, root)):
+        by_truck[prof["truck"]] = dict(prof, origin="yours")
+    return _sorted(list(by_truck.values()))
+
+
+def trim_for_stock(profile: dict) -> dict:
+    """A scanned profile cut down to what a skinner needs, for shipping with Mod Tutor."""
+    out = {k: profile.get(k) for k in STOCK_TOP_KEYS if k in profile}
+    out["stock"] = True
+    out["cabins"] = [{k: c.get(k) for k in STOCK_CABIN_KEYS} for c in profile.get("cabins", [])]
+    out["accessories"] = [{k: a.get(k) for k in STOCK_ACCESSORY_KEYS}
+                          for a in profile.get("accessories", [])
+                          if a.get("paint") in ("likely", "check")]
+    return out
+
+
+def is_trimmed_stock(profile) -> bool:
+    """True only for a profile shaped exactly like trim_for_stock's output."""
+    if not isinstance(profile, dict) or profile.get("stock") is not True:
+        return False
+    if set(profile) - set(STOCK_TOP_KEYS):
+        return False
+    if any(set(c) - set(STOCK_CABIN_KEYS) for c in profile.get("cabins", [])):
+        return False
+    return not any(set(a) - set(STOCK_ACCESSORY_KEYS) for a in profile.get("accessories", []))
+
+
+# ---- remembered mods (your data folder only, never shipped) -----------------
+
+def mods_dir(game: str, root: Optional[str] = None) -> str:
+    return os.path.join(profiles_dir(game, root), "mods")
+
+
+def _slug(text: str) -> str:
+    keep = "".join(ch.lower() if ch.isalnum() else "_" for ch in text)
+    return "_".join(part for part in keep.split("_") if part) or "mod"
+
+
+def remember_mod(profiles: list, mod_path: str, game: str, root: Optional[str] = None) -> list:
+    """Save scanned mod trucks so the Mod list shows them next time without rescanning."""
+    folder = mods_dir(game, root)
+    os.makedirs(folder, exist_ok=True)
+    saved = []
+    for prof in profiles:
+        manifest = (prof.get("sources") or [{}])[0] if prof.get("sources") else {}
+        mod_name = manifest.get("display_name") or os.path.splitext(os.path.basename(mod_path))[0]
+        version = manifest.get("version")
+        record = dict(prof, mod_name=mod_name, mod_version=version, mod_path=mod_path)
+        name = f"{_slug(os.path.basename(mod_path))}__{prof['truck']}.json"
+        with open(os.path.join(folder, name), "w", encoding="utf-8") as fh:
+            json.dump(record, fh, indent=1, ensure_ascii=False)
+        saved.append(record)
+    return saved
+
+
+def remembered_mods(game: str, root: Optional[str] = None) -> list:
+    return sorted(_read_folder(mods_dir(game, root)),
+                  key=lambda p: (mod_label(p).lower()))
+
+
+def mod_label(profile: dict) -> str:
+    """'Peterbilt 389 (389 Legacy v1.49b)'."""
+    name = profile.get("mod_name") or "mod"
+    version = profile.get("mod_version")
+    tail = f"{name} {version}" if version and str(version) not in name else name
+    return f"{profile_label(profile)} ({tail})"
+
+
+def brand_of(profile: dict) -> str:
+    """SCS's brand name when the profile has it, else a guess from the token."""
+    return profile.get("brand_name") or make_of(profile["truck"])
+
+
+def profile_label(profile: dict) -> str:
+    """'Peterbilt 579' from SCS's own brand and series names, else a guess from the token."""
+    if profile.get("brand_name") and profile.get("series_name"):
+        return f"{profile['brand_name']} {profile['series_name']}"
+    return truck_label(profile["truck"])
 
 
 def make_of(token: str) -> str:

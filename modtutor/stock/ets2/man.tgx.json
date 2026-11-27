@@ -1,0 +1,40 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "man_shape1.man.tgx.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.man.tgx.doorhndl"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "XL",
+   "name": "@@cabin_xl@@",
+   "unit": "xl_cab.man.tgx.cabin"
+  },
+  {
+   "display_name": "XLX",
+   "name": "@@cabin_xlx@@",
+   "unit": "xlx_cab.man.tgx.cabin"
+  },
+  {
+   "display_name": "XXL",
+   "name": "@@cabin_xxl@@",
+   "unit": "xxl_cab.man.tgx.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:00+00:00",
+ "stock": true,
+ "truck": "man.tgx"
+}

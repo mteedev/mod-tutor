@@ -1,0 +1,45 @@
+{
+ "accessories": [
+  {
+   "display_name": "Legacy Air Filters",
+   "name": "@@filters_legacy_air_filters@@",
+   "paint": "likely",
+   "type": "filters",
+   "unit": "mod_pnt.kenworth.w900.filters"
+  },
+  {
+   "display_name": "Basic Painted",
+   "name": "@@sideflares_basic_painted@@",
+   "paint": "likely",
+   "type": "sideflares",
+   "unit": "paint.kenworth.w900.sideflares"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.kenworth.w900.cabin"
+  },
+  {
+   "display_name": "72\" Aerodyne Sleeper",
+   "name": "@@cabin_72in_aerodyne_sleeper@@",
+   "unit": "s72.kenworth.w900.cabin"
+  },
+  {
+   "display_name": "72\" Flat Roof Sleeper",
+   "name": "@@cabin_72in_flat_roof_sleeper@@",
+   "unit": "s72f.kenworth.w900.cabin"
+  },
+  {
+   "display_name": "86\" Studio Sleeper",
+   "name": "@@cabin_86in_studio_sleeper@@",
+   "unit": "s86.kenworth.w900.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:35+00:00",
+ "stock": true,
+ "truck": "kenworth.w900"
+}

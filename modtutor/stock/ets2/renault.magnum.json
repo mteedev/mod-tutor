@@ -1,0 +1,23 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape3.renault.magnum.mirror"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Excellence",
+   "name": "@@cabin_excellence@@",
+   "unit": "solo.renault.magnum.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:01+00:00",
+ "stock": true,
+ "truck": "renault.magnum"
+}

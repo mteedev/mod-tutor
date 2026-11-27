@@ -10,7 +10,10 @@ Rules:
   1. Asset and archive types are never allowed anywhere.
   2. .sii/.sui files are only allowed under tests/fixtures/, and each one must
      carry the synthetic-fixture marker on its first line.
+  3. JSON under modtutor/stock/ must be a trimmed stock profile (made by
+     `modtutor export-stock`): names and codes only, never a scanned mod.
 """
+import json
 import os
 import subprocess
 import sys
@@ -36,6 +39,18 @@ def problems_for(path):
             return []          # being deleted
         if not first.startswith(MARKER):
             return [f"{path}: missing the synthetic-fixture marker on line 1"]
+    if ext == ".json" and norm.startswith("modtutor/stock/"):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except FileNotFoundError:
+            return []
+        except ValueError:
+            return [f"{path}: not valid JSON"]
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from modtutor.core.library import is_trimmed_stock
+        if not is_trimmed_stock(data):
+            return [f"{path}: only trimmed stock profiles (modtutor export-stock) may ship"]
     return []
 
 

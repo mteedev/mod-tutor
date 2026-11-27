@@ -1,0 +1,45 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.scania.streamline.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.scania.streamline.doorhndl"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Highline",
+   "name": "@@cabin_highline@@",
+   "unit": "highline.scania.streamline.cabin"
+  },
+  {
+   "display_name": "Normal",
+   "name": "@@cabin_normal@@",
+   "unit": "normal.scania.streamline.cabin"
+  },
+  {
+   "display_name": "Topline",
+   "name": "@@cabin_topline@@",
+   "unit": "tl_8x4.scania.streamline.cabin"
+  },
+  {
+   "display_name": "Topline",
+   "name": "@@cabin_topline@@",
+   "unit": "topline.scania.streamline.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:02+00:00",
+ "stock": true,
+ "truck": "scania.streamline"
+}

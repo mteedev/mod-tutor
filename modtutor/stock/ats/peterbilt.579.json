@@ -1,0 +1,33 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.peterbilt.579.mudflaps"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "duty.peterbilt.579.cabin"
+  },
+  {
+   "display_name": "Hi Rise Sleeper",
+   "name": "@@cabin_hi_rise_sleeper@@",
+   "unit": "exclusive.peterbilt.579.cabin"
+  },
+  {
+   "display_name": "Stand Up Sleeper",
+   "name": "@@cabin_stand_up_sleeper@@",
+   "unit": "standard.peterbilt.579.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:42+00:00",
+ "stock": true,
+ "truck": "peterbilt.579"
+}

@@ -1,0 +1,40 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.daf.xf.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape2.daf.xf.mirror"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Space Cab Plus",
+   "name": "@@cabin_space_cab_plus@@",
+   "unit": "s_cab_plus.daf.xf.cabin"
+  },
+  {
+   "display_name": "Space",
+   "name": "@@cabin_space@@",
+   "unit": "space_cab.daf.xf.cabin"
+  },
+  {
+   "display_name": "Super Space",
+   "name": "@@cabin_super_space@@",
+   "unit": "super_s_cab.daf.xf.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:05:59+00:00",
+ "stock": true,
+ "truck": "daf.xf"
+}

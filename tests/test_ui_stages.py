@@ -69,15 +69,15 @@ def test_readable_names_without_locale():
 
 
 def test_stock_profiles_skip_broken_files(profiles):
-    found = stock_profiles("ats", profiles)
+    found = stock_profiles("ats", profiles, None)
     assert [p["truck"] for p in found] == [TOKEN]
-    assert stock_profiles("ets2", profiles) == []
+    assert stock_profiles("ets2", profiles, None) == []
 
 
 # ---- stage 1 ---------------------------------------------------------------
 
 def test_truck_stage_game_first(app, profiles):
-    st = TruckStage(Project(profiles))
+    st = TruckStage(Project(profiles, None))
     assert st.check() == "Pick the game first."
     assert "Pick the game first" in st.truck_empty.text()
     pick_game(st, "ats")
@@ -87,7 +87,7 @@ def test_truck_stage_game_first(app, profiles):
 
 
 def test_stock_list_search_and_cabins_start_unticked(app, profiles):
-    st = TruckStage(Project(profiles))
+    st = TruckStage(Project(profiles, None))
     pick_game(st, "ats")
     st.search.setText("zzz")
     assert all(i.isHidden() for i in truck_rows(st))
@@ -106,7 +106,7 @@ def test_stock_list_search_and_cabins_start_unticked(app, profiles):
 
 
 def test_changing_game_clears_truck_and_says_why(app, profiles):
-    st = TruckStage(Project(profiles))
+    st = TruckStage(Project(profiles, None))
     pick_game(st, "ats")
     st.truck_list.setCurrentRow(1)
     pick_game(st, "ets2")
@@ -116,18 +116,23 @@ def test_changing_game_clears_truck_and_says_why(app, profiles):
 
 
 def test_game_choice_is_remembered(app, profiles):
-    st = TruckStage(Project(profiles))
+    st = TruckStage(Project(profiles, None))
     pick_game(st, "ets2")
-    assert Project(profiles).game == "ets2"
+    assert Project(profiles, None).game == "ets2"
 
 
 def test_mod_route_scans_one_mod(app, profiles):
-    st = TruckStage(Project(profiles))
+    st = TruckStage(Project(profiles, None))
     pick_game(st, "ats")
     st.mod_radio.setChecked(True)
     assert st.scan_row.isVisibleTo(st) and not st.search.isVisibleTo(st)
     st.load_mod(MOD)
     assert st.project.spec.truck == TOKEN               # one truck: picked for you
+    again = TruckStage(Project(profiles, None))          # next session: still listed
+    pick_game(again, "ats")
+    again.mod_radio.setChecked(True)
+    rows = [again.truck_list.item(i).text() for i in range(again.truck_list.count())]
+    assert len(rows) == 1 and rows[0].startswith("Example Hauler (Example Hauler Tall Sleeper")
     st.load_mod(os.path.join(HERE, "fixtures"))         # a folder with no trucks
     assert "No trucks" in st.flow.node("truck").error.text()
 
@@ -158,7 +163,7 @@ def test_altuv_reaches_the_file(app):
 # ---- window ----------------------------------------------------------------
 
 def test_next_explains_what_is_missing_and_back_works(app, profiles):
-    win = MainWindow(app, profiles_root=profiles)
+    win = MainWindow(app, profiles_root=profiles, bundled_root=None)
     win.go_next()
     assert win.index == 0 and "Not yet" in win.status.text()
     st = win.stages[0]

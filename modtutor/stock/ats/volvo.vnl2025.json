@@ -1,0 +1,115 @@
+{
+ "accessories": [
+  {
+   "display_name": "Camera Painted",
+   "name": "@@mirror_camera_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "cam_pnt_dc.volvo.vnl2025.mirror"
+  },
+  {
+   "display_name": "Camera Painted",
+   "name": "@@mirror_camera_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "cam_pnt_s.volvo.vnl2025.mirror"
+  },
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@bumper_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "r_bumper",
+   "unit": "fl_pnt.volvo.vnl2025.r_bumper"
+  },
+  {
+   "display_name": "Ultimate",
+   "name": "@@bumper_ultimate@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt_chf.volvo.vnl2025.bumper"
+  },
+  {
+   "display_name": "Edge",
+   "name": "@@bumper_edge@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt_chr.volvo.vnl2025.bumper"
+  },
+  {
+   "display_name": "Edge Black",
+   "name": "@@bumper_edge_black@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "pnt_onx.volvo.vnl2025.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fl_mirror",
+   "unit": "std_pnt.volvo.vnl2025.fl_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fr_mirror",
+   "unit": "std_pnt.volvo.vnl2025.fr_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "std_pnt.volvo.vnl2025.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "std_pnt_42.volvo.vnl2025.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "std_pnt_74.volvo.vnl2025.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "std_pnt_dc.volvo.vnl2025.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "440",
+   "name": "@@cabin_440@@",
+   "unit": "42m.volvo.vnl2025.cabin"
+  },
+  {
+   "display_name": "860",
+   "name": "@@cabin_860@@",
+   "unit": "74h.volvo.vnl2025.cabin"
+  },
+  {
+   "display_name": "840",
+   "name": "@@cabin_840@@",
+   "unit": "74m.volvo.vnl2025.cabin"
+  },
+  {
+   "display_name": "300",
+   "name": "@@cabin_300@@",
+   "unit": "dc.volvo.vnl2025.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:49+00:00",
+ "stock": true,
+ "truck": "volvo.vnl2025"
+}

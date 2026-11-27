@@ -1,0 +1,390 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.mack.anthem.mudflaps"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@wing_painted_chromed@@",
+   "paint": "check",
+   "type": "wing",
+   "unit": "day_chrom.mack.anthem.wing"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@wing_painted@@",
+   "paint": "likely",
+   "type": "wing",
+   "unit": "day_std.mack.anthem.wing"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng117_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng117_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng117d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng117d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng142_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng142_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, Steps",
+   "name": "@@sideskirt_painted_chromed_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng142_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, Steps",
+   "name": "@@sideskirt_painted_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng142_ps.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng142d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng142d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape, Steps",
+   "name": "@@sideskirt_painted_chromed_d_shape_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "lng142d_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape, Steps",
+   "name": "@@sideskirt_painted_d_shape_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng142d_ps.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid117_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid117_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, Steps",
+   "name": "@@sideskirt_painted_chromed_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid117_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, Steps",
+   "name": "@@sideskirt_painted_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid117_ps.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid117d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid117d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape, Steps",
+   "name": "@@sideskirt_painted_chromed_d_shape_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid117d_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape, Steps",
+   "name": "@@sideskirt_painted_d_shape_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid117d_ps.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid93_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid93_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid93d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "mid93d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fl_mirror",
+   "unit": "paint.mack.anthem.fl_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "fr_mirror",
+   "unit": "paint.mack.anthem.fr_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint.mack.anthem.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mudguard_painted@@",
+   "paint": "likely",
+   "type": "mudguard",
+   "unit": "paint.mack.anthem.mudguard"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@slp_vent_painted@@",
+   "paint": "likely",
+   "type": "slp_vent",
+   "unit": "paint.mack.anthem.slp_vent"
+  },
+  {
+   "display_name": "Standard",
+   "name": "@@sunshield_standard@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "paint.mack.anthem.sunshield"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@mirror_painted_chromed@@",
+   "paint": "check",
+   "type": "s_mirror",
+   "unit": "paint01.mack.anthem.s_mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "s_mirror",
+   "unit": "paint02.mack.anthem.s_mirror"
+  },
+  {
+   "display_name": "Painted MACK",
+   "name": "@@mirror_painted_mack@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "paint_dog.mack.anthem.mirror"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@wing_painted_chromed@@",
+   "paint": "check",
+   "type": "wing",
+   "unit": "s48_chrom.mack.anthem.wing"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@wing_painted@@",
+   "paint": "likely",
+   "type": "wing",
+   "unit": "s48_std.mack.anthem.wing"
+  },
+  {
+   "display_name": "Chromed Sunshield Lights",
+   "name": "@@sunshield_chromed_sunshield_lights@@",
+   "paint": "check",
+   "type": "sunshield",
+   "unit": "s70_pnt_chr.mack.anthem.sunshield"
+  },
+  {
+   "display_name": "Standard Sunshield Lights",
+   "name": "@@sunshield_standard_sunshield_lights@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "s70_pnt_std.mack.anthem.sunshield"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr72_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr72_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr72d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr72d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr93_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr93_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, Steps",
+   "name": "@@sideskirt_painted_chromed_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr93_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, Steps",
+   "name": "@@sideskirt_painted_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr93_ps.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape",
+   "name": "@@sideskirt_painted_d_shape@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr93d_p.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape",
+   "name": "@@sideskirt_painted_chromed_d_shape@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr93d_pc.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed, D-Shape, Steps",
+   "name": "@@sideskirt_painted_chromed_d_shape_steps@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shr93d_pcs.mack.anthem.sideskirt"
+  },
+  {
+   "display_name": "Painted, D-Shape, Steps",
+   "name": "@@sideskirt_painted_d_shape_steps@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr93d_ps.mack.anthem.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.mack.anthem.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48.mack.anthem.cabin"
+  },
+  {
+   "display_name": "70\" Sleeper",
+   "name": "@@cabin_70in_sleeper@@",
+   "unit": "s70.mack.anthem.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:37+00:00",
+ "stock": true,
+ "truck": "mack.anthem"
+}

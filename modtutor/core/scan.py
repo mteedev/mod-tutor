@@ -70,6 +70,9 @@ class TruckProfile:
     accessories: list = field(default_factory=list)
     paint_jobs: list = field(default_factory=list)
     problems: list = field(default_factory=list)
+    info: list = field(default_factory=list)          # data.sii info[]: brand, series (often @@keys@@)
+    brand_name: Optional[str] = None                  # e.g. "Peterbilt", from the locale
+    series_name: Optional[str] = None                 # e.g. "579", from the locale
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -81,6 +84,8 @@ class TruckProfile:
         likely = sum(1 for a in self.accessories if a.paint == "likely")
         check = sum(1 for a in self.accessories if a.paint == "check")
         lines = [f"{self.truck} ({self.game or 'game not set'}): "
+                 + (f"{self.brand_name} {self.series_name}, " if self.brand_name and self.series_name else "")
+                 + ""
                  f"{len(self.cabins)} cabins, {len(self.chassis)} chassis, "
                  f"{len(self.accessories)} accessories ({likely} likely paintable, {check} to check), "
                  f"{len(self.paint_jobs)} paint jobs"]
@@ -190,6 +195,17 @@ def scan_truck(fs: LayeredFS, token: str, game: Optional[str] = None) -> TruckPr
     prof = TruckProfile(truck=token, game=game,
                         scanned=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
     prof.sources = _manifest(fs)
+    data = fs.read_sii(f"{base}/data.sii") if fs.which(f"{base}/data.sii") else None
+    if data is not None:
+        unit = next((x for x in data.units if x.cls == "accessory_truck_data"), None)
+        info = unit.get("info") if unit else None
+        if isinstance(info, str):
+            info = [info]
+        prof.info = [i for i in (info or []) if isinstance(i, str)]
+        if len(prof.info) >= 2:
+            first, second = prof.info[0], prof.info[1]
+            prof.brand_name = None if first.startswith("@@") else first
+            prof.series_name = None if second.startswith("@@") else second
 
     for u, _r, src, notes, probs in _read_units(fs, f"{base}/cabin", ("accessory_cabin_data",), prof):
         prof.cabins.append(Item(**_base(u, src, notes, probs)))
@@ -232,7 +248,11 @@ def merge_profiles(stock: TruckProfile, mod: TruckProfile) -> TruckProfile:
 
 
 def apply_locale(profile: "TruckProfile", locale) -> None:
-    """Fill display_name on every item whose name is a @@locale@@ key the locale knows."""
+    """Fill display_name on every item whose name is a @@locale@@ key the locale knows,
+    and the truck's brand and series names from data.sii's info[] lines."""
+    if len(profile.info) >= 2:
+        profile.brand_name = locale.name(profile.info[0]) or profile.brand_name
+        profile.series_name = locale.name(profile.info[1]) or profile.series_name
     for group in (profile.cabins, profile.chassis, profile.accessories, profile.paint_jobs):
         for item in group:
             item.display_name = locale.name(item.name) or item.display_name

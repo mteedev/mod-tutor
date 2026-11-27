@@ -1,0 +1,47 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted Modern",
+   "name": "@@mirror_painted_modern@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "iveco_shape2.iveco.stralis.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "iveco_shape5.iveco.stralis.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.iveco.stralis.doorhndl"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Active Space Super",
+   "name": "@@cabin_active_space_super@@",
+   "unit": "as_higher.iveco.stralis.cabin"
+  },
+  {
+   "display_name": "Active Space",
+   "name": "@@cabin_active_space@@",
+   "unit": "at.iveco.stralis.cabin"
+  },
+  {
+   "display_name": "Active Super",
+   "name": "@@cabin_active_super@@",
+   "unit": "at_higher.iveco.stralis.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:00+00:00",
+ "stock": true,
+ "truck": "iveco.stralis"
+}

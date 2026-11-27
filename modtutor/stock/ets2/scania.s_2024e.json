@@ -1,0 +1,58 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "r_fender",
+   "unit": "4x2_p.scania.s_2024e.r_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "4x2_p.scania.s_2024e.sideskirt"
+  },
+  {
+   "display_name": "High Painted",
+   "name": "@@bumper_high_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "hgh_p.scania.s_2024e.f_bumper"
+  },
+  {
+   "display_name": "Exclusive Painted",
+   "name": "@@f_light_chs_exclusive_painted@@",
+   "paint": "likely",
+   "type": "f_light_chs",
+   "unit": "shape1_p.scania.s_2024e.f_light_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@fender_painted@@",
+   "paint": "likely",
+   "type": "f_fender",
+   "unit": "stock_p.scania.s_2024e.f_fender"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "r_bumper",
+   "unit": "stock_p.scania.s_2024e.r_bumper"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "High Roof",
+   "name": "@@cabin_high_roof@@",
+   "unit": "highline.scania.s_2024e.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:06+00:00",
+ "stock": true,
+ "truck": "scania.s_2024e"
+}

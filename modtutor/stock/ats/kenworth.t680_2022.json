@@ -1,0 +1,152 @@
+{
+ "accessories": [
+  {
+   "display_name": "Aero Painted",
+   "name": "@@cor_def_aero_painted@@",
+   "paint": "likely",
+   "type": "cor_def",
+   "unit": "aero_pnt.kenworth.t680_2022.cor_def"
+  },
+  {
+   "display_name": "Painted, Camera",
+   "name": "@@mirror_painted_camera@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "cam_pnt.kenworth.t680_2022.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "day_l_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "day_s_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Low Painted, Fog Lights",
+   "name": "@@bumper_low_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "low_pnt_f.kenworth.t680_2022.bumper"
+  },
+  {
+   "display_name": "Low Aero Painted, Fog Lights",
+   "name": "@@bumper_low_aero_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "low_pnt_f_a.kenworth.t680_2022.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "s52_l_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "s52_s_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Vent, Painted",
+   "name": "@@s_panel_vent_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "s52_vent_dia.kenworth.t680_2022.s_panel"
+  },
+  {
+   "display_name": "Vent, Painted",
+   "name": "@@s_panel_vent_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "s52_vent_van.kenworth.t680_2022.s_panel"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "s76_l_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "s76_s_pnt.kenworth.t680_2022.sideskirt"
+  },
+  {
+   "display_name": "Vent, Painted",
+   "name": "@@s_panel_vent_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "s76_vent_dia.kenworth.t680_2022.s_panel"
+  },
+  {
+   "display_name": "Vent, Painted",
+   "name": "@@s_panel_vent_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "s76_vent_pnt.kenworth.t680_2022.s_panel"
+  },
+  {
+   "display_name": "Vent, Painted",
+   "name": "@@s_panel_vent_painted@@",
+   "paint": "likely",
+   "type": "s_panel",
+   "unit": "s76_vent_se.kenworth.t680_2022.s_panel"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "std_pnt.kenworth.t680_2022.mirror"
+  },
+  {
+   "display_name": "Painted, Fog Lights",
+   "name": "@@bumper_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "std_pnt_f.kenworth.t680_2022.bumper"
+  },
+  {
+   "display_name": "Aero Painted, Fog Lights",
+   "name": "@@bumper_aero_painted_fog_lights@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "std_pnt_f_a.kenworth.t680_2022.bumper"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.kenworth.t680_2022.cabin"
+  },
+  {
+   "display_name": "52\" Sleeper",
+   "name": "@@cabin_52in_sleeper@@",
+   "unit": "s52m.kenworth.t680_2022.cabin"
+  },
+  {
+   "display_name": "76\" Sleeper",
+   "name": "@@cabin_76in_sleeper@@",
+   "unit": "s76h.kenworth.t680_2022.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:35+00:00",
+ "stock": true,
+ "truck": "kenworth.t680_2022"
+}

@@ -140,6 +140,35 @@ def cmd_masktest(args) -> int:
     return 0
 
 
+def cmd_export_stock(args) -> int:
+    """Trim scanned stock profiles to what a skinner needs and write them for shipping."""
+    import json
+    from modtutor.core.library import BUNDLED_ROOT, profiles_dir, trim_for_stock
+    src = args.source or profiles_dir(args.game)
+    dest = args.to or os.path.join(BUNDLED_ROOT, args.game)
+    if not os.path.isdir(src):
+        print(f"Nothing to export: {src} doesn't exist. Scan the game's trucks first.")
+        return 2
+    os.makedirs(dest, exist_ok=True)
+    count = 0
+    for name in sorted(os.listdir(src)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(src, name), encoding="utf-8") as fh:
+            prof = json.load(fh)
+        if not prof.get("cabins") or prof.get("mod_name"):
+            continue                     # not a stock truck, or a remembered mod
+        trimmed = trim_for_stock(prof)
+        with open(os.path.join(dest, name), "w", encoding="utf-8") as fh:
+            json.dump(trimmed, fh, indent=1, ensure_ascii=False, sort_keys=True)
+            fh.write("\n")
+        count += 1
+        print(f"  {trimmed['truck']}: {len(trimmed['cabins'])} cabs, "
+              f"{len(trimmed['accessories'])} paintable parts")
+    print(f"Exported {count} stock trucks to {dest}")
+    return 0
+
+
 def cmd_gui(args) -> int:
     try:
         from modtutor.ui.app import run
@@ -211,6 +240,12 @@ def main(argv=None) -> int:
     mt.add_argument("--size", type=int, default=4096)
     mt.add_argument("--repeats", type=int, default=4, help="how many times the bands repeat")
     mt.set_defaults(func=cmd_masktest)
+
+    ex = sub.add_parser("export-stock", help="trim scanned stock trucks for shipping")
+    ex.add_argument("--game", required=True, choices=("ats", "ets2"))
+    ex.add_argument("--from", dest="source", help="profiles folder (default: your data folder)")
+    ex.add_argument("--to", help="where to write (default: modtutor/stock/<game>)")
+    ex.set_defaults(func=cmd_export_stock)
 
     gui = sub.add_parser("gui", help="open the Mod Tutor window")
     gui.set_defaults(func=cmd_gui)

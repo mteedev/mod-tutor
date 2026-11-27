@@ -1,0 +1,129 @@
+{
+ "accessories": [
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "duty_paint.mercedes.actros2014.f_bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "f_bumper",
+   "unit": "paint.mercedes.actros2014.f_bumper"
+  },
+  {
+   "display_name": "Stock",
+   "name": "@@fender_stock@@",
+   "paint": "likely",
+   "type": "f_fender_cab",
+   "unit": "paint.mercedes.actros2014.f_fender_cab"
+  },
+  {
+   "display_name": null,
+   "name": null,
+   "paint": "likely",
+   "type": "f_fender_chs",
+   "unit": "paint.mercedes.actros2014.f_fender_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_cab_painted@@",
+   "paint": "likely",
+   "type": "f_intake_cab",
+   "unit": "paint.mercedes.actros2014.f_intake_cab"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@f_intake_chs_painted@@",
+   "paint": "likely",
+   "type": "f_intake_chs",
+   "unit": "paint.mercedes.actros2014.f_intake_chs"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@doorhndl_painted@@",
+   "paint": "likely",
+   "type": "doorhndl",
+   "unit": "shape2.mercedes.actros2014.doorhndl"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@mirror_painted@@",
+   "paint": "likely",
+   "type": "mirror",
+   "unit": "shape2.mercedes.actros2014.mirror"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shape2.mercedes.actros2014.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shape2_6x.mercedes.actros2014.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shape2_6x24.mercedes.actros2014.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shape3.mercedes.actros2014.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shape3_6x.mercedes.actros2014.sideskirt"
+  },
+  {
+   "display_name": "Painted & Chromed",
+   "name": "@@sideskirt_painted_chromed@@",
+   "paint": "check",
+   "type": "sideskirt",
+   "unit": "shape3_6x24.mercedes.actros2014.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "BigSpace",
+   "name": "@@cabin_bigspace@@",
+   "unit": "bigspace.mercedes.actros2014.cabin"
+  },
+  {
+   "display_name": "GigaSpace",
+   "name": "@@cabin_gigaspace@@",
+   "unit": "gigaspace.mercedes.actros2014.cabin"
+  },
+  {
+   "display_name": "GigaSpace",
+   "name": "@@cabin_gigaspace@@",
+   "unit": "gs_8x4.mercedes.actros2014.cabin"
+  },
+  {
+   "display_name": "StreamSpace",
+   "name": "@@cabin_streamspace@@",
+   "unit": "streamspace.mercedes.actros2014.cabin"
+  }
+ ],
+ "game": "ets2",
+ "profile_version": 1,
+ "scanned": "2026-11-27T02:06:00+00:00",
+ "stock": true,
+ "truck": "mercedes.actros2014"
+}

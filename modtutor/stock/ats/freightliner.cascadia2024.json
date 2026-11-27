@@ -1,0 +1,101 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.freightliner.cascadia2024.mudflaps"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng200_pt_a.freightliner.cascadia2024.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "lng240_pt_a.freightliner.cascadia2024.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid200_pt_a.freightliner.cascadia2024.sideskirt"
+  },
+  {
+   "display_name": "Aero Painted",
+   "name": "@@sideskirt_aero_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "mid220_pt_a.freightliner.cascadia2024.sideskirt"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@airdam_painted@@",
+   "paint": "likely",
+   "type": "airdam",
+   "unit": "paint.freightliner.cascadia2024.airdam"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@bumper_painted@@",
+   "paint": "likely",
+   "type": "bumper",
+   "unit": "paint.freightliner.cascadia2024.bumper"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sunshield_painted@@",
+   "paint": "likely",
+   "type": "sunshield",
+   "unit": "paint.freightliner.cascadia2024.sunshield"
+  },
+  {
+   "display_name": "AeroX, Painted",
+   "name": "@@airdam_aerox_painted@@",
+   "paint": "likely",
+   "type": "airdam",
+   "unit": "pnt_aerox.freightliner.cascadia2024.airdam"
+  },
+  {
+   "display_name": "Painted",
+   "name": "@@sideskirt_painted@@",
+   "paint": "likely",
+   "type": "sideskirt",
+   "unit": "shr160_pt.freightliner.cascadia2024.sideskirt"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.freightliner.cascadia2024.cabin"
+  },
+  {
+   "display_name": "48\" Sleeper",
+   "name": "@@cabin_48in_sleeper@@",
+   "unit": "s48.freightliner.cascadia2024.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper RR",
+   "name": "@@cabin_72in_sleeper_rr@@",
+   "unit": "s72_rr.freightliner.cascadia2024.cabin"
+  },
+  {
+   "display_name": "72\" Sleeper XT",
+   "name": "@@cabin_72in_sleeper_xt@@",
+   "unit": "s72_xt.freightliner.cascadia2024.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:30+00:00",
+ "stock": true,
+ "truck": "freightliner.cascadia2024"
+}

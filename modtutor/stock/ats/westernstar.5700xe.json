@@ -1,0 +1,33 @@
+{
+ "accessories": [
+  {
+   "display_name": "FlowBelow Painted",
+   "name": "@@mudflap_flowbelow_painted@@",
+   "paint": "likely",
+   "type": "mudflaps",
+   "unit": "aero_pnt.westernstar.5700xe.mudflaps"
+  }
+ ],
+ "cabins": [
+  {
+   "display_name": "Day Cab",
+   "name": "@@cabin_day_cab@@",
+   "unit": "day.westernstar.5700xe.cabin"
+  },
+  {
+   "display_name": "54\" Sleeper",
+   "name": "@@cabin_54in_sleeper@@",
+   "unit": "s54.westernstar.5700xe.cabin"
+  },
+  {
+   "display_name": "82\" Sleeper",
+   "name": "@@cabin_82in_sleeper@@",
+   "unit": "s82.westernstar.5700xe.cabin"
+  }
+ ],
+ "game": "ats",
+ "profile_version": 1,
+ "scanned": "2026-11-26T18:06:52+00:00",
+ "stock": true,
+ "truck": "westernstar.5700xe"
+}
