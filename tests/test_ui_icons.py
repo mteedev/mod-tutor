@@ -194,3 +194,77 @@ def test_author_shows_the_manifest(app):
     assert st.live.path.text().endswith(".sii") and "paint_job" in st.live.path.text()
     st.author_edit.setText('Say "hi"')
     assert "double quotes" in st.check()
+
+
+# ---- the picture editor (step 17) -------------------------------------------
+
+def test_starting_layout_draws_name_and_author(stage):
+    stage.project.spec.name, stage.project.spec.author = "Wide White", "Nerdy Pappy"
+    stage.editor.use_starting_layout()
+    assert [l.text for l in stage.project.spec.layers] == ["Wide White", "by Nerdy Pappy"]
+    assert stage.editor.list.count() == 2
+    assert len(stage.preview.boxes) == 2                 # both drawn on the Mod Manager picture
+    assert stage.editor.panels.currentIndex() == 1       # text settings showing
+
+
+def test_editing_a_text_layer(stage):
+    stage.editor.add_text()
+    stage.editor.text_edit.setText("KW W900")
+    stage.editor.text_size.slider.setValue(40)
+    stage.editor.text_shop.setChecked(False)
+    layer = stage.project.spec.layers[-1]
+    assert layer.text == "KW W900" and layer.size == 0.4 and not layer.on_shop
+    assert stage.editor.list.item(0).text() == "Text: KW W900"
+
+
+def test_click_selects_and_drag_moves_a_layer(stage):
+    stage.editor.add_text()
+    stage.editor.select(-1)
+    (_i, (l, t, r, b)), = stage.preview.boxes
+    k = stage.preview.width() / 276
+    cx, cy = (l + r) / 2 * k, (t + b) / 2 * k
+    assert stage.preview.layer_at(cx, cy) == 0
+    stage.preview.layer_picked.emit(stage.preview.layer_at(cx, cy))
+    assert stage.editor.sel == 0
+    x0 = stage.project.spec.layers[0].x
+    stage.preview.layer_dragged.emit(0, -0.1, 0.0)
+    assert abs(stage.project.spec.layers[0].x - (x0 - 0.1)) < 1e-9
+    assert stage.preview.layer_at(1, 1) == -1            # background: pans instead
+
+
+def test_layer_order_and_delete(stage, tmp_path):
+    badge = tmp_path / "badge.png"
+    Image.new("RGBA", (20, 20), (0, 255, 0, 255)).save(badge)
+    stage.editor.add_text()
+    stage.editor._add(__import__("modtutor.core.pictures", fromlist=["x"]).StickerLayer(path=str(badge)))
+    kinds = lambda: [l.kind for l in stage.project.spec.layers]
+    assert kinds() == ["text", "sticker"]
+    assert stage.editor.panels.currentIndex() == 2       # sticker settings
+    stage.editor.move(-1)
+    assert kinds() == ["sticker", "text"] and stage.editor.sel == 0
+    stage.editor.delete()
+    assert kinds() == ["text"]
+
+
+def test_font_list_offers_computer_fonts(stage, monkeypatch):
+    import modtutor.ui.stages as S
+    monkeypatch.setattr(S, "system_fonts", lambda: [("Fancy Sans", "/fonts/Fancy.ttf")])
+    stage.editor.add_text()
+    box = stage.editor.font_box
+    assert [box.itemText(i) for i in range(3)] == ["Bebas Neue", "Pacifico", "Barlow Bold"]
+    monkeypatch.setattr(box, "showPopup", lambda: None)
+    stage.editor._font_chosen(box.count() - 1)           # "More fonts on this computer…"
+    i = box.findData("/fonts/Fancy.ttf")
+    assert i > 0
+    box.setCurrentIndex(i)
+    stage.editor._font_chosen(i)
+    assert stage.project.spec.layers[-1].font == "/fonts/Fancy.ttf"
+
+
+def test_editor_hidden_when_both_pictures_are_own(stage, tmp_path):
+    for slot, size in (("shop", (256, 64)), ("mm", (276, 162))):
+        pic = tmp_path / f"{slot}.png"
+        Image.new("RGB", size).save(pic)
+        stage.own_box[slot].setChecked(True)
+        stage.set_file(slot, str(pic))
+    assert not shown(stage, "layers")

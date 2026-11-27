@@ -15,7 +15,7 @@ shown the way the game would paint it, then cut to each picture's shape.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
@@ -97,3 +97,190 @@ def auto_picture(skin: Image.Image, spec, size: tuple, view: PictureView = None,
     box = crop_box(painted.size[0], size, view or PictureView())
     pic = painted.resize(size, Image.Resampling.LANCZOS, box=box)
     return add_backdrop(pic) if is_flat(pic) else pic
+
+
+# --------------------------------------------------------------------------
+# Text and sticker layers (the picture editor)
+# --------------------------------------------------------------------------
+import os                                                     # noqa: E402
+
+from PIL import ImageFont                                     # noqa: E402
+
+FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts")
+BUNDLED_FONTS = {"Bebas Neue": "BebasNeue-Regular.ttf",       # bold block, for titles
+                 "Pacifico": "Pacifico-Regular.ttf",          # script, for fancy skins
+                 "Barlow Bold": "Barlow-Bold.ttf"}            # plain, for "by ..." lines
+DEFAULT_FONT = "Barlow Bold"
+MIN_TEXT_PX = 10          # text never drawn smaller than this, so it stays readable
+EDGE = 0.03               # keep layers this far (fraction) inside the picture's edges
+
+
+@dataclass
+class TextLayer:
+    """Text on the automatic pictures. Position and size are fractions of the picture,
+    so one layout fits both the Mod Manager picture and the shop icon."""
+    text: str = "Text"
+    font: str = DEFAULT_FONT      # a bundled font's name, or a font file on this computer
+    size: float = 0.2             # letter height, as a fraction of the picture's height
+    color: tuple = (1.0, 1.0, 1.0)
+    outline: float = 0.08         # outline thickness, as a fraction of the letter height
+    outline_color: tuple = (0.0, 0.0, 0.0)
+    shadow: bool = True
+    x: float = 0.5                # where the text sits across (see align)
+    y: float = 0.5                # middle of the text, down the picture
+    align: str = "center"         # x is the text's left edge, centre or right edge
+    on_shop: bool = True          # also on the 256 x 64 shop icon
+    kind: str = "text"
+
+
+@dataclass
+class StickerLayer:
+    """A picture (logo, badge) on the automatic pictures."""
+    path: str = ""
+    size: float = 0.35            # height, as a fraction of the picture's height
+    x: float = 0.85
+    y: float = 0.25
+    align: str = "center"
+    on_shop: bool = True
+    kind: str = "sticker"
+
+
+def layer_from_dict(d: dict):
+    cls = StickerLayer if d.get("kind") == "sticker" else TextLayer
+    names = {f.name for f in fields(cls)}
+    d = {k: (tuple(v) if isinstance(v, list) else v) for k, v in d.items() if k in names}
+    return cls(**d)
+
+
+def font_path(name: str) -> str:
+    """The file for a font name: bundled fonts by name, others are already file paths.
+    A font that's missing (a project from another computer) falls back to Barlow Bold."""
+    if name in BUNDLED_FONTS:
+        return os.path.join(FONT_DIR, BUNDLED_FONTS[name])
+    if name and os.path.isfile(name):
+        return name
+    return os.path.join(FONT_DIR, BUNDLED_FONTS[DEFAULT_FONT])
+
+
+def font_missing(name: str) -> bool:
+    return bool(name) and name not in BUNDLED_FONTS and not os.path.isfile(name)
+
+
+def _place(x: float, y: float, align: str, w: int, h: int, W: int, H: int) -> tuple:
+    """Top-left corner for a box of w x h, kept inside the picture."""
+    left = {"left": x * W, "right": x * W - w}.get(align, x * W - w / 2)
+    top = y * H - h / 2
+    margin = EDGE * min(W, H)
+    left = min(max(left, margin), max(margin, W - w - margin))
+    top = min(max(top, margin), max(margin, H - h - margin))
+    return int(round(left)), int(round(top))
+
+
+def _fit_font(layer: TextLayer, W: int, H: int):
+    px = max(MIN_TEXT_PX, int(round(layer.size * H)))
+    path = font_path(layer.font)
+    while True:
+        font = ImageFont.truetype(path, px)
+        stroke = max(0, int(round(layer.outline * px)))
+        l, t, r, b = font.getbbox(layer.text or " ", stroke_width=stroke)
+        if r - l <= W * (1 - 2 * EDGE) or px <= MIN_TEXT_PX:
+            return font, stroke, (l, t, r, b)
+        px -= 1                                        # too wide: shrink to fit
+
+
+def draw_text(pic: Image.Image, layer: TextLayer) -> tuple:
+    """Draw one text layer; returns its box (left, top, right, bottom) in the picture."""
+    W, H = pic.size
+    font, stroke, (l, t, r, b) = _fit_font(layer, W, H)
+    w, h = r - l, b - t
+    left, top = _place(layer.x, layer.y, layer.align, w, h, W, H)
+    origin = (left - l, top - t)
+    if layer.shadow:
+        shade = Image.new("L", pic.size, 0)
+        off = max(1, int(round(h * 0.06)))
+        ImageDraw.Draw(shade).text((origin[0] + off, origin[1] + off), layer.text, font=font,
+                                   fill=150, stroke_width=stroke, stroke_fill=150)
+        shade = shade.filter(ImageFilter.GaussianBlur(max(1, off)))
+        pic.paste(Image.new("RGB", pic.size, (0, 0, 0)), (0, 0), shade)
+    ImageDraw.Draw(pic).text(origin, layer.text, font=font, fill=_rgb255(layer.color),
+                             stroke_width=stroke, stroke_fill=_rgb255(layer.outline_color))
+    return (left, top, left + w, top + h)
+
+
+def draw_sticker(pic: Image.Image, layer: StickerLayer) -> tuple:
+    W, H = pic.size
+    try:
+        with Image.open(layer.path) as img:
+            sticker = img.convert("RGBA")
+    except (OSError, ValueError):
+        return None
+    h = max(4, int(round(layer.size * H)))
+    w = max(1, int(round(sticker.size[0] * h / sticker.size[1])))
+    if w > W:                                          # never wider than the picture
+        h = max(1, int(round(h * W / w)))
+        w = W
+    sticker = sticker.resize((w, h), Image.Resampling.LANCZOS)
+    left, top = _place(layer.x, layer.y, layer.align, w, h, W, H)
+    pic.paste(sticker, (left, top), sticker)
+    return (left, top, left + w, top + h)
+
+
+def draw_layers(pic: Image.Image, layers, shop: bool = False) -> list:
+    """Draw the layers in order (first = bottom). Returns [(index, box)] for the ones drawn,
+    so an editor can tell which layer is under the mouse."""
+    boxes = []
+    for i, layer in enumerate(layers or []):
+        if shop and not layer.on_shop:
+            continue
+        box = draw_sticker(pic, layer) if layer.kind == "sticker" else draw_text(pic, layer)
+        if box:
+            boxes.append((i, box))
+    return boxes
+
+
+def starting_layout(name: str, author: str) -> list:
+    """The one-click layout: the paint job's name big at the bottom right, the author small
+    under it. Only the name goes on the shop icon, where space is tight."""
+    layers = [TextLayer(text=name or "Paint job name", font="Bebas Neue", size=0.26,
+                        x=0.96, y=0.72, align="right")]
+    if author:
+        layers.append(TextLayer(text=f"by {author}", font="Barlow Bold", size=0.11,
+                                x=0.96, y=0.9, align="right", on_shop=False))
+    return layers
+
+
+_SYSTEM_FONTS = None
+
+
+def font_folders() -> list:
+    home = os.path.expanduser("~")
+    if os.name == "nt":
+        return [os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"),
+                os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts")]
+    return ["/usr/share/fonts", "/usr/local/share/fonts", os.path.join(home, ".local/share/fonts"),
+            os.path.join(home, ".fonts"), "/Library/Fonts", os.path.join(home, "Library/Fonts")]
+
+
+def system_fonts(folders=None) -> list:
+    """[(display name, file)] for the fonts installed on this computer, found once and
+    remembered. Fonts the picture library can't read are skipped."""
+    global _SYSTEM_FONTS
+    if _SYSTEM_FONTS is not None and folders is None:
+        return _SYSTEM_FONTS
+    found = {}
+    for folder in folders or font_folders():
+        for root, _dirs, files in os.walk(folder):
+            for f in files:
+                if not f.lower().endswith((".ttf", ".otf")):
+                    continue
+                path = os.path.join(root, f)
+                try:
+                    family, style = ImageFont.truetype(path, 12).getname()
+                except (OSError, ValueError):
+                    continue
+                name = family if style in ("Regular", "Book", "Normal", "") else f"{family} {style}"
+                found.setdefault(name, path)
+    result = sorted(found.items(), key=lambda kv: kv[0].lower())
+    if folders is None:
+        _SYSTEM_FONTS = result
+    return result

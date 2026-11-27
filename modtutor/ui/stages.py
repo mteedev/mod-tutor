@@ -14,11 +14,12 @@ from dataclasses import replace
 from typing import Optional
 
 from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QPixmap
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog,
-                               QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QListWidget, QListWidgetItem, QPushButton, QRadioButton,
-                               QSlider, QSplitter, QVBoxLayout, QWidget)
+                               QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel,
+                               QLineEdit, QListWidget, QListWidgetItem, QPushButton,
+                               QRadioButton, QSlider, QSplitter, QStackedWidget, QVBoxLayout,
+                               QWidget)
 
 from modtutor.core.library import (brand_of, cabin_label, mod_label, profile_label,
                                    remember_mod, remembered_mods, stock_profiles)
@@ -26,7 +27,9 @@ from modtutor.core.paintjob import (BuildError, ColorMask, ICON_SIZE, ID_RULES, 
                                     MOD_ICON_SIZE, NAME_RULES, PaintJobSpec,
                                     SCS_METALLIC_PRESET, _fit, check_id, load_skin,
                                     paint_job_text, sui_text, ui_mat_text)
-from modtutor.core.pictures import PictureView, auto_picture, crop_box, painted_skin
+from modtutor.core.pictures import (BUNDLED_FONTS, PictureView, StickerLayer, TextLayer,
+                                    auto_picture, crop_box, draw_layers, painted_skin,
+                                    starting_layout, system_fonts)
 from modtutor.core.scan import GAMES, scan_source
 from modtutor.core.sources import LockedArchive, UnsupportedSource
 from modtutor.ui.flow import Bubble, ChoiceDiamond, Diamond, FlowView
@@ -632,7 +635,7 @@ class ColorPick(QWidget):
     changed = Signal()
 
     def __init__(self, title: str, color: tuple, locked: bool = False, label: str = "",
-                 parent=None):
+                 parent=None, lockable: bool = True):
         super().__init__(parent)
         self.title = title
         self.color = tuple(color)
@@ -651,6 +654,7 @@ class ColorPick(QWidget):
         self.lock.toggled.connect(lambda _on: self.changed.emit())
         lay.addWidget(self.button)
         lay.addWidget(self.lock)
+        self.lock.setVisible(lockable)
         lay.addStretch(1)
         self._show()
 
@@ -841,12 +845,17 @@ def to_pixmap(img) -> QPixmap:
 
 
 class PicturePreview(QLabel):
-    """The Mod Manager picture, shown larger. Drag to move what shows, scroll to zoom."""
+    """The Mod Manager picture, shown larger. Drag the picture to move what shows, scroll
+    to zoom. Drag a text or sticker to move just that layer."""
     moved = Signal()
+    layer_picked = Signal(int)            # -1 = clicked the background
+    layer_dragged = Signal(int, float, float)   # index, dx and dy as fractions of the picture
     SCALE = 1.25
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.boxes = []                   # [(layer index, (l, t, r, b))] in picture pixels
+        self._layer = -1
         self.view = PictureView()
         self.skin_size = 1024
         self.draggable = True
@@ -880,28 +889,312 @@ class PicturePreview(QLabel):
         self.view = PictureView(v.cx, v.cy, v.zoom * (1.15 ** steps)).clamped()
         self.moved.emit()
 
+    def layer_at(self, x: float, y: float) -> int:
+        """The top layer under a point on screen, or -1."""
+        k = MOD_ICON_SIZE[0] / max(1, self.width())
+        px, py = x * k, y * k
+        for index, (l, t, r, b) in reversed(self.boxes):
+            if l - 3 <= px <= r + 3 and t - 3 <= py <= b + 3:
+                return index
+        return -1
+
     def mousePressEvent(self, event):
         self._last = event.position()
+        self._layer = self.layer_at(self._last.x(), self._last.y())
+        self.layer_picked.emit(self._layer)
         self.setCursor(Qt.ClosedHandCursor)
 
     def mouseMoveEvent(self, event):
         if self._last is not None:
             pos = event.position()
-            self.drag_by(pos.x() - self._last.x(), pos.y() - self._last.y())
+            dx, dy = pos.x() - self._last.x(), pos.y() - self._last.y()
+            if self._layer >= 0:
+                self.layer_dragged.emit(self._layer, dx / self.width(), dy / self.height())
+            else:
+                self.drag_by(dx, dy)
             self._last = pos
 
     def mouseReleaseEvent(self, event):
         self._last = None
+        self._layer = -1
         self.setCursor(Qt.OpenHandCursor)
 
     def wheelEvent(self, event):
         self.zoom_by(event.angleDelta().y() / 120)
 
 
+MORE_FONTS = "More fonts on this computer…"
+ALIGNS = [("left", "Left edge"), ("center", "Centre"), ("right", "Right edge")]
+
+
+class LayerEditor(QWidget):
+    """Text and stickers on the automatic pictures: a list of layers and the settings of
+    the selected one. Works on the spec's own layer list, so saving a project keeps it."""
+    changed = Signal()
+
+    def __init__(self, project: Project, parent=None):
+        super().__init__(parent)
+        self.project = project
+        self.sel = -1
+        self._loading = False
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.add_text_btn = QPushButton("Add text")
+        self.add_sticker_btn = QPushButton("Add sticker…")
+        self.start_btn = QPushButton("Starting layout")
+        self.start_btn.setToolTip("The paint job name big at the bottom right, your author "
+                                  "name small under it. Replaces the layers you have.")
+        for b in (self.add_text_btn, self.add_sticker_btn, self.start_btn):
+            row.addWidget(b)
+        lay.addLayout(row)
+        self.add_text_btn.clicked.connect(self.add_text)
+        self.add_sticker_btn.clicked.connect(self.pick_sticker)
+        self.start_btn.clicked.connect(self.use_starting_layout)
+
+        lrow = QHBoxLayout()
+        self.list = QListWidget()
+        self.list.setFixedHeight(84)
+        self.list.setAccessibleName("Layers")
+        self.list.currentRowChanged.connect(self._row_changed)
+        lrow.addWidget(self.list, 1)
+        side = QVBoxLayout()
+        self.up_btn, self.down_btn, self.del_btn = (QPushButton("Up"), QPushButton("Down"),
+                                                    QPushButton("Delete"))
+        self.up_btn.setToolTip("Draw it later, on top of the others")
+        self.down_btn.setToolTip("Draw it earlier, under the others")
+        self.up_btn.clicked.connect(lambda: self.move(+1))
+        self.down_btn.clicked.connect(lambda: self.move(-1))
+        self.del_btn.clicked.connect(self.delete)
+        for b in (self.up_btn, self.down_btn, self.del_btn):
+            side.addWidget(b)
+        lrow.addLayout(side)
+        lay.addLayout(lrow)
+
+        self.panels = QStackedWidget()
+        self.panels.addWidget(QLabel("Add a text or a sticker, or click one on the picture."))
+        self.panels.addWidget(self._text_panel())
+        self.panels.addWidget(self._sticker_panel())
+        lay.addWidget(self.panels)
+        self.fill()
+
+    # --- panels -------------------------------------------------------------
+    def _text_panel(self) -> QWidget:
+        w = QWidget()
+        g = QGridLayout(w)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setColumnStretch(1, 1)
+        self.text_edit = QLineEdit()
+        self.text_edit.textChanged.connect(lambda t: self._set("text", t))
+        self.font_box = QComboBox()
+        for name in BUNDLED_FONTS:
+            self.font_box.addItem(name, name)
+        self.font_box.addItem(MORE_FONTS, None)
+        self.font_box.activated.connect(self._font_chosen)
+        self.align_box = QComboBox()
+        for value, label in ALIGNS:
+            self.align_box.addItem(label, value)
+        self.align_box.activated.connect(lambda i: self._set("align", self.align_box.itemData(i)))
+        self.color_pick = ColorPick("Text color", (1.0, 1.0, 1.0), lockable=False)
+        self.color_pick.changed.connect(lambda: self._set("color", self.color_pick.color))
+        self.outline_pick = ColorPick("Outline color", (0.0, 0.0, 0.0), lockable=False)
+        self.outline_pick.changed.connect(lambda: self._set("outline_color",
+                                                            self.outline_pick.color))
+        self.shadow_box = QCheckBox("Drop shadow")
+        self.shadow_box.toggled.connect(lambda on: self._set("shadow", on))
+        self.text_shop = QCheckBox("Show on shop icon")
+        self.text_shop.toggled.connect(lambda on: self._set("on_shop", on))
+        g.addWidget(QLabel("Text"), 0, 0)
+        g.addWidget(self.text_edit, 0, 1, 1, 2)
+        g.addWidget(QLabel("Font"), 1, 0)
+        g.addWidget(self.font_box, 1, 1, 1, 2)
+        g.addWidget(QLabel("Line up by"), 2, 0)
+        g.addWidget(self.align_box, 2, 1, 1, 2)
+        self.text_size = SliderRow(g, 3, "Size", 0.05, 0.6, 0.01, 0.2,
+                                   lambda: self._set("size", self.text_size.value))
+        g.addWidget(QLabel("Color"), 4, 0)
+        g.addWidget(self.color_pick, 4, 1, 1, 2)
+        self.outline_size = SliderRow(g, 5, "Outline", 0, 0.25, 0.01, 0.08,
+                                      lambda: self._set("outline", self.outline_size.value))
+        g.addWidget(QLabel("Outline color"), 6, 0)
+        g.addWidget(self.outline_pick, 6, 1, 1, 2)
+        g.addWidget(self.shadow_box, 7, 0, 1, 2)
+        g.addWidget(self.text_shop, 8, 0, 1, 2)
+        return w
+
+    def _sticker_panel(self) -> QWidget:
+        w = QWidget()
+        g = QGridLayout(w)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setColumnStretch(1, 1)
+        self.sticker_btn = QPushButton("Change picture…")
+        self.sticker_btn.clicked.connect(self.change_sticker)
+        self.sticker_name = QLabel("")
+        self.sticker_name.setWordWrap(True)
+        self.sticker_shop = QCheckBox("Show on shop icon")
+        self.sticker_shop.toggled.connect(lambda on: self._set("on_shop", on))
+        g.addWidget(self.sticker_btn, 0, 0)
+        g.addWidget(self.sticker_name, 0, 1, 1, 2)
+        self.sticker_size = SliderRow(g, 1, "Size", 0.05, 1.0, 0.01, 0.35,
+                                      lambda: self._set("size", self.sticker_size.value))
+        g.addWidget(self.sticker_shop, 2, 0, 1, 2)
+        return w
+
+    # --- the layer list -----------------------------------------------------------
+    @property
+    def layers(self) -> list:
+        return self.project.spec.layers
+
+    @staticmethod
+    def label(layer) -> str:
+        if layer.kind == "sticker":
+            name = layer.path.replace("\\", "/").rsplit("/", 1)[-1] or "no picture"
+            return f"Sticker: {name}"
+        return f"Text: {layer.text or '(empty)'}"
+
+    def fill(self) -> None:
+        self.list.blockSignals(True)
+        self.list.clear()
+        for layer in reversed(self.layers):          # top layer first, like paint programs
+            self.list.addItem(self.label(layer))
+        self.list.blockSignals(False)
+        if 0 <= self.sel < len(self.layers):
+            self.list.setCurrentRow(len(self.layers) - 1 - self.sel)
+        else:
+            self.sel = -1
+        self._show_panel()
+
+    def _row_changed(self, row: int) -> None:
+        self.sel = len(self.layers) - 1 - row if row >= 0 else -1
+        self._show_panel()
+        self.changed.emit()
+
+    def select(self, index: int) -> None:
+        self.sel = index if 0 <= index < len(self.layers) else -1
+        self.fill()
+        self.changed.emit()
+
+    def _show_panel(self) -> None:
+        has = 0 <= self.sel < len(self.layers)
+        for b in (self.up_btn, self.down_btn, self.del_btn):
+            b.setEnabled(has)
+        if not has:
+            self.panels.setCurrentIndex(0)
+            return
+        layer = self.layers[self.sel]
+        self._loading = True
+        if layer.kind == "sticker":
+            self.panels.setCurrentIndex(2)
+            self.sticker_name.setText(layer.path or "No picture chosen.")
+            self.sticker_size.set(layer.size)
+            self.sticker_shop.setChecked(layer.on_shop)
+        else:
+            self.panels.setCurrentIndex(1)
+            self.text_edit.setText(layer.text)
+            i = self.font_box.findData(layer.font)
+            if i < 0:                                # a font file from this computer
+                name = layer.font.replace("\\", "/").rsplit("/", 1)[-1]
+                self.font_box.insertItem(self.font_box.count() - 1, name, layer.font)
+                i = self.font_box.findData(layer.font)
+            self.font_box.setCurrentIndex(i)
+            self.align_box.setCurrentIndex(self.align_box.findData(layer.align))
+            self.text_size.set(layer.size)
+            self.color_pick.set_color(layer.color)
+            self.outline_size.set(layer.outline)
+            self.outline_pick.set_color(layer.outline_color)
+            self.shadow_box.setChecked(layer.shadow)
+            self.text_shop.setChecked(layer.on_shop)
+        self._loading = False
+
+    def _set(self, attr: str, value) -> None:
+        if self._loading or not (0 <= self.sel < len(self.layers)):
+            return
+        layer = self.layers[self.sel]
+        if not hasattr(layer, attr):
+            return
+        setattr(layer, attr, value)
+        if attr == "text":
+            item = self.list.item(len(self.layers) - 1 - self.sel)
+            if item:
+                item.setText(self.label(layer))
+        self.changed.emit()
+
+    def _font_chosen(self, index: int) -> None:
+        if self.font_box.itemData(index) is None:   # "More fonts on this computer…"
+            QApplication.setOverrideCursor(Qt.WaitCursor)
+            try:
+                found = system_fonts()
+            finally:
+                QApplication.restoreOverrideCursor()
+            self.font_box.removeItem(index)
+            self.font_box.insertSeparator(self.font_box.count())
+            for name, path in found:
+                if self.font_box.findData(path) < 0:
+                    self.font_box.addItem(name, path)
+            current = self.layers[self.sel].font if 0 <= self.sel < len(self.layers) else ""
+            self.font_box.setCurrentIndex(max(0, self.font_box.findData(current)))
+            self.font_box.showPopup()
+            return
+        self._set("font", self.font_box.itemData(index))
+
+    # --- adding and arranging ------------------------------------------------------
+    def _add(self, layer) -> None:
+        self.layers.append(layer)
+        self.sel = len(self.layers) - 1
+        self.fill()
+        self.changed.emit()
+
+    def add_text(self) -> None:
+        self._add(TextLayer(text=self.project.spec.name or "Your text", font="Bebas Neue",
+                            size=0.22))
+
+    def pick_sticker(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Choose a sticker", "",
+                                              "Pictures (*.png *.jpg *.jpeg)")
+        if path:
+            self._add(StickerLayer(path=path))
+
+    def change_sticker(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Choose a sticker", "",
+                                              "Pictures (*.png *.jpg *.jpeg)")
+        if path:
+            self._set("path", path)
+            self.fill()
+
+    def use_starting_layout(self) -> None:
+        spec = self.project.spec
+        self.layers[:] = starting_layout(spec.name, spec.author)
+        self.sel = 0
+        self.fill()
+        self.changed.emit()
+
+    def move(self, step: int) -> None:
+        i, j = self.sel, self.sel + step
+        if 0 <= i < len(self.layers) and 0 <= j < len(self.layers):
+            self.layers[i], self.layers[j] = self.layers[j], self.layers[i]
+            self.sel = j
+            self.fill()
+            self.changed.emit()
+
+    def delete(self) -> None:
+        if 0 <= self.sel < len(self.layers):
+            del self.layers[self.sel]
+            self.sel = min(self.sel, len(self.layers) - 1)
+            self.fill()
+            self.changed.emit()
+
+    def drag(self, index: int, dx: float, dy: float) -> None:
+        if 0 <= index < len(self.layers):
+            layer = self.layers[index]
+            layer.x = min(max(layer.x + dx, 0.0), 1.0)
+            layer.y = min(max(layer.y + dy, 0.0), 1.0)
+            self.changed.emit()
+
+
 class IconsStage(Stage):
     title = "Icons"
     markers = {"own_shop": "\ticon:", "shop_file": "texture :", "own_mm": "",
-               "mm_file": "", "pictures": "\ticon:"}
+               "mm_file": "", "pictures": "\ticon:", "layers": "\ticon:"}
     SLOTS = {"shop": ("icon_png", ICON_SIZE, "paint shop icon"),
              "mm": ("mod_icon", MOD_ICON_SIZE, "Mod Manager picture")}
 
@@ -951,6 +1244,13 @@ class IconsStage(Stage):
         pl.addWidget(self.reset_btn, 0, Qt.AlignLeft)
         self.flow.add(Bubble("pictures", "Your pictures", pics, "",
                              TIPS["pictures"]["flyout"], width=450))
+        self.editor = LayerEditor(self.project)
+        self.editor.changed.connect(self.render)
+        self.preview.layer_picked.connect(self.editor.select)
+        self.preview.layer_dragged.connect(self.editor.drag)
+        self.flow.add(Bubble("layers", "Text & stickers", self.editor,
+                             "On the automatic pictures only. Drag them on the picture.",
+                             TIPS["layers"]["flyout"], width=380))
         for slot in self.SLOTS:
             self.flow.set_shown(f"{slot}_file", self.own_box[slot].isChecked())
 
@@ -1044,7 +1344,11 @@ class IconsStage(Stage):
         painted = self.painted()
         if painted is None:
             return None
-        return auto_picture(None, spec, size, spec.picture_view, painted)
+        pic = auto_picture(None, spec, size, spec.picture_view, painted)
+        boxes = draw_layers(pic, spec.layers, shop=(slot == "shop"))
+        if slot == "mm":
+            self.preview.boxes = boxes
+        return pic
 
     def render(self) -> None:
         if not hasattr(self, "preview"):
@@ -1054,6 +1358,11 @@ class IconsStage(Stage):
         self.preview.draggable = not spec.mod_icon
         self.preview.setCursor(Qt.ArrowCursor if spec.mod_icon else Qt.OpenHandCursor)
         self.reset_btn.setEnabled(not both_own)
+        self.preview.boxes = []
+        if getattr(self, "_layers_shown", True) != (not both_own):
+            self._layers_shown = not both_own
+            self.flow.set_shown("layers", not both_own)
+            self.flow.layout_flow()
         node = self.flow.node("pictures")
         if both_own:
             node.rule.setText("Both are your own pictures, so there's nothing to drag.")
@@ -1070,7 +1379,21 @@ class IconsStage(Stage):
                 pix = to_pixmap(pic)
                 if label is self.preview:
                     pix = pix.scaled(label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                    self._mark_selected(pix)
                 label.setPixmap(pix)
+
+    def _mark_selected(self, pix: QPixmap) -> None:
+        """A dashed box around the selected layer, on screen only (never in the mod)."""
+        sel = self.editor.sel
+        box = next((b for i, b in self.preview.boxes if i == sel), None)
+        if box is None or self.project.spec.mod_icon:
+            return
+        k = pix.width() / MOD_ICON_SIZE[0]
+        l, t, r, b = (v * k for v in box)
+        painter = QPainter(pix)
+        painter.setPen(QPen(QColor("#ffd54a"), 1.5, Qt.DashLine))
+        painter.drawRect(int(l) - 3, int(t) - 3, int(r - l) + 6, int(b - t) + 6)
+        painter.end()
 
     def shown(self) -> None:
         self.render()

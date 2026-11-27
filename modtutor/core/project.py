@@ -18,7 +18,7 @@ import os
 from dataclasses import asdict, fields
 
 from .paintjob import ColorMask, Metallic, PaintJobSpec
-from .pictures import PictureView
+from .pictures import PictureView, font_missing, layer_from_dict
 
 FORMAT = "mod-tutor-project"
 VERSION = 1
@@ -59,7 +59,24 @@ def spec_from_dict(d: dict) -> PaintJobSpec:
     d.setdefault("id", "")
     d.setdefault("name", "")
     d["cabins"] = list(d["cabins"])
+    d["layers"] = [layer_from_dict(x) for x in (d.get("layers") or ()) if isinstance(x, dict)]
     return PaintJobSpec(**d)
+
+
+def _file_entry(value: str, folder: str) -> dict:
+    full = os.path.abspath(value)
+    try:
+        rel = os.path.relpath(full, folder)
+    except ValueError:                    # another drive on Windows
+        rel = None
+    return {"path": full, "relative": rel}
+
+
+def _find(entry: dict, folder: str):
+    rel = entry.get("relative")
+    candidates = ([os.path.normpath(os.path.join(folder, rel))] if rel else []) + \
+                 [entry.get("path")]
+    return next((c for c in candidates if c and os.path.isfile(c)), None)
 
 
 def save_project(path: str, meta: dict, spec: PaintJobSpec) -> None:
@@ -71,12 +88,10 @@ def save_project(path: str, meta: dict, spec: PaintJobSpec) -> None:
     for key in FILE_FIELDS:
         value = spec_d.get(key)
         if value:
-            full = os.path.abspath(value)
-            try:
-                rel = os.path.relpath(full, folder)
-            except ValueError:            # another drive on Windows
-                rel = None
-            files[key] = {"path": full, "relative": rel}
+            files[key] = _file_entry(value, folder)
+    for layer in spec_d.get("layers", []):
+        if layer.get("kind") == "sticker" and layer.get("path"):
+            layer["file"] = _file_entry(layer["path"], folder)
     data = {"format": FORMAT, "version": VERSION, **meta, "spec": spec_d, "files": files}
     os.makedirs(folder, exist_ok=True)
     tmp = path + ".tmp"
@@ -101,17 +116,27 @@ def load_project(path: str) -> tuple:
     if int(data.get("version", 0)) > VERSION:
         raise ProjectError("This project was saved by a newer Mod Tutor. Update Mod Tutor "
                            "to open it.")
-    spec = spec_from_dict(data.get("spec", {}))
     folder = os.path.dirname(os.path.abspath(path))
+    raw_spec = data.get("spec", {}) or {}
     problems = []
+    for layer in raw_spec.get("layers") or []:
+        if isinstance(layer, dict) and isinstance(layer.get("file"), dict):
+            found = _find(layer["file"], folder)
+            if found:
+                layer["path"] = found
+            else:
+                problems.append(f"Couldn't find the sticker "
+                                f"{os.path.basename(layer['file'].get('path') or '')}; "
+                                f"choose it again.")
+        if isinstance(layer, dict) and font_missing(layer.get("font", "")):
+            problems.append(f"The font {os.path.basename(layer['font'])} isn't on this "
+                            f"computer; Barlow Bold is used instead.")
+    spec = spec_from_dict(raw_spec)
     for key in FILE_FIELDS:
         entry = (data.get("files") or {}).get(key)
         if not entry:
             continue
-        rel = entry.get("relative")
-        candidates = ([os.path.normpath(os.path.join(folder, rel))] if rel else []) + \
-                     [entry.get("path")]
-        found = next((c for c in candidates if c and os.path.isfile(c)), None)
+        found = _find(entry, folder)
         if found:
             setattr(spec, key, found)
         else:

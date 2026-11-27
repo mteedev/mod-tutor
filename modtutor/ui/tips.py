@@ -159,4 +159,13 @@ TIPS.update({
                   "Separate them with commas.<br><br>Mod Tutor remembers it, so you "
                   "type it once. No double quotes (\").",
     },
+    "layers": {
+        "booster": "Text and stickers are drawn into the pictures when the mod is built. "
+                   "The game only ever sees the finished pictures.",
+        "flyout": "<b>Starting layout:</b> the name big at the bottom right, your author name "
+                  "small under it.<br><b>Drag</b> a text or sticker on the picture to move "
+                  "it.<br><b>Show on shop icon:</b> untick for lines too small for 256 x 64."
+                  "<br><br>Positions and sizes follow the picture's shape, so one layout "
+                  "fits both pictures.",
+    },
 })

@@ -37,3 +37,13 @@ The HashFS readers (hashfs1.py, hashfs2.py) are a clean-room implementation
 written from docs/clean-room/hashfs-spec.md, without reference to any other
 HashFS reader's source code. See docs/clean-room/ for the spec and the
 implementer's notes.
+
+Fonts
+-----
+modtutor/fonts/ ships three fonts for the picture editor, each under the SIL
+Open Font License 1.1 (full texts beside them as OFL-*.txt):
+  Bebas Neue      Copyright (c) 2010 by Dharma Type
+  Pacifico        Copyright 2018 The Pacifico Project Authors
+  Barlow Bold     Copyright 2017 The Barlow Project Authors
+The fonts are unmodified. OFL fonts may be bundled with any software; they may
+not be sold on their own.
