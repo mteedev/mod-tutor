@@ -18,6 +18,7 @@ from modtutor import __version__
 
 ART = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art")
 ICON = os.path.join(ART, "icon.png")
+LOGO = os.path.join(ART, "logo.png")
 SPLASH = os.path.join(ART, "splash.png")
 LONG_NAME = "Professor Brower's Mod Tutor"
 TAGLINE = "Easily create mods & learn while doing!"
@@ -49,29 +50,45 @@ def splash_pixmap() -> QPixmap:
         p.drawLine(x, 0, x, h)
     for y in range(0, h, 32):
         p.drawLine(0, y, w, y)
-    if os.path.isfile(ICON):
-        p.drawPixmap(40, 70, 150, 150, QPixmap(ICON))
-    title = QFont()
-    title.setPointSize(30)
-    title.setBold(True)
-    p.setFont(title)
-    p.setPen(QColor("#ffffff"))
-    p.drawText(QRectF(210, 80, 400, 50), Qt.AlignLeft | Qt.AlignVCenter, "Mod")
-    tw = p.fontMetrics().horizontalAdvance("Mod ")
-    p.setPen(QColor("#ffc21a"))
-    p.drawText(QRectF(210 + tw, 80, 400, 50), Qt.AlignLeft | Qt.AlignVCenter, "Tutor")
-    small = QFont()
-    small.setPointSize(13)
-    p.setFont(small)
-    p.setPen(QColor("#cfe3ff"))
-    p.drawText(QRectF(212, 130, 410, 26), Qt.AlignLeft, LONG_NAME)
-    p.setPen(QColor("#5fb3ff"))
-    p.drawText(QRectF(212, 160, 410, 26), Qt.AlignLeft, TAGLINE)
+    logo = QPixmap(LOGO) if os.path.isfile(LOGO) else QPixmap()
+    if not logo.isNull():                          # the real logo, at its own size
+        lw = min(logo.width(), w - 80)
+        logo = logo.scaledToWidth(lw, Qt.SmoothTransformation)
+        p.drawPixmap((w - logo.width()) // 2, 70, logo)
+        top = 70 + logo.height() + 18
+        small = QFont()
+        small.setPointSize(13)
+        p.setFont(small)
+        p.setPen(QColor("#cfe3ff"))
+        p.drawText(QRectF(0, top, w, 26), Qt.AlignHCenter, LONG_NAME)
+        info_rect = QRectF(0, top + 30, w, 20)
+        align = Qt.AlignHCenter
+    else:
+        if os.path.isfile(ICON):
+            p.drawPixmap(40, 70, 150, 150, QPixmap(ICON))
+        title = QFont()
+        title.setPointSize(30)
+        title.setBold(True)
+        p.setFont(title)
+        p.setPen(QColor("#ffffff"))
+        p.drawText(QRectF(210, 80, 400, 50), Qt.AlignLeft | Qt.AlignVCenter, "Mod")
+        tw = p.fontMetrics().horizontalAdvance("Mod ")
+        p.setPen(QColor("#ffc21a"))
+        p.drawText(QRectF(210 + tw, 80, 400, 50), Qt.AlignLeft | Qt.AlignVCenter, "Tutor")
+        small = QFont()
+        small.setPointSize(13)
+        p.setFont(small)
+        p.setPen(QColor("#cfe3ff"))
+        p.drawText(QRectF(212, 130, 410, 26), Qt.AlignLeft, LONG_NAME)
+        p.setPen(QColor("#5fb3ff"))
+        p.drawText(QRectF(212, 160, 410, 26), Qt.AlignLeft, TAGLINE)
+        info_rect = QRectF(212, 196, 410, 20)
+        align = Qt.AlignLeft
     tiny = QFont()
     tiny.setPointSize(9)
     p.setFont(tiny)
     p.setPen(QColor("#8aa0bf"))
-    p.drawText(QRectF(212, 196, 410, 20), Qt.AlignLeft,
+    p.drawText(info_rect, align,
                f"Version {__version__}  ·  Linux and Windows  ·  by Nerdy Pappy")
     p.drawText(QRectF(0, h - 30, w - 16, 20), Qt.AlignRight, DISCLAIMER)
     p.end()
@@ -88,8 +105,7 @@ class Splash(QSplashScreen):
 
 
 ABOUT_HTML = f"""
-<h2 style="margin-bottom:0">Mod Tutor</h2>
-<div style="margin-top:2px"><i>{LONG_NAME}</i> &middot; version {__version__}</div>
+<div><i>{LONG_NAME}</i> &middot; version {__version__}</div>
 <p>Build paint job mods for American Truck Simulator and Euro Truck Simulator 2,
 and see how each one is made by hand as you go.</p>
 <p><b>Made by</b> Nerdy Pappy (<a href="https://github.com/mteedev">github.com/mteedev</a>)<br>
@@ -132,11 +148,11 @@ def show_text(parent, title: str, html: str, with_icon: bool = False) -> QDialog
     dlg.setWindowTitle(title)
     lay = QVBoxLayout(dlg)
     row = QHBoxLayout()
-    if with_icon and os.path.isfile(ICON):
+    if with_icon and os.path.isfile(LOGO):
         pic = QLabel()
-        pic.setPixmap(QPixmap(ICON).scaled(96, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        pic.setAlignment(Qt.AlignTop)
-        row.addWidget(pic)
+        pic.setPixmap(QPixmap(LOGO).scaledToWidth(360, Qt.SmoothTransformation))
+        pic.setAlignment(Qt.AlignHCenter)
+        lay.addWidget(pic)
     text = QLabel(html)
     text.setWordWrap(True)
     text.setOpenExternalLinks(True)

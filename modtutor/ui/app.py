@@ -87,8 +87,18 @@ class StartPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(40, 30, 40, 20)
         lay.setSpacing(14)
-        title = QLabel(f"<h1>{APP_NAME}</h1>Build a paint job mod, and see how it's made "
-                       f"by hand as you go.")
+        from PySide6.QtGui import QPixmap
+        from modtutor.ui.splash import LOGO
+        logo = QPixmap(LOGO) if os.path.isfile(LOGO) else QPixmap()
+        if not logo.isNull():
+            pic = QLabel()
+            pic.setPixmap(logo.scaledToWidth(min(logo.width(), 420), Qt.SmoothTransformation))
+            pic.setAccessibleName(APP_NAME)
+            lay.addWidget(pic)
+            title = QLabel("Build a paint job mod, and see how it's made by hand as you go.")
+        else:
+            title = QLabel(f"<h1>{APP_NAME}</h1>Build a paint job mod, and see how it's made "
+                           f"by hand as you go.")
         title.setWordWrap(True)
         lay.addWidget(title)
         row = QHBoxLayout()
