@@ -26,19 +26,14 @@ TIPS = {
                   "name sits inside quotes in the file.",
     },
     "base_color": {
-        "booster": "The base color shows wherever your skin is transparent (artwork skins) "
-                   "or black (color-changing skins).",
+        "booster": "The base color shows wherever your skin is see-through (Plain and "
+                   "Metallic) or black (Color mask). Unlocked, players pick their own.",
         "flyout": "<b>How the file stores it:</b> three numbers from 0 to 1 for red, "
                   "green and blue. White is (1, 1, 1).<br><br>"
                   "Mod Tutor converts the picker's #hex color for you, so no "
-                  "calculator needed.",
-    },
-    "lock_base": {
-        "booster": "The game's own default is locked. Mod Tutor always writes this line "
-                   "out, so nothing is left to chance.",
-        "flyout": "<b>Locked:</b> players get your color, no picker.<br>"
-                  "<b>Unlocked:</b> players pick any color in the paint shop.",
-        "why": "Company skins keep their brand color. Most other skins let players choose.",
+                  "calculator needed.<br><br>"
+                  "<b>Lock this color:</b> players get your color, no picker. Company "
+                  "skins often lock their brand color.",
     },
 }
 
@@ -89,5 +84,35 @@ TIPS.update({
                   "lettering backwards.<br><br>The template's readme or name usually "
                   "says which one it uses.",
         "why": "It depends on the template you painted on. Check the template's readme.",
+    },
+    "finish": {
+        "booster": "Plain and Metallic both write airbrush: true. \"Airbrush\" is just the "
+                   "game's word for \"the skin shows its own colors\".",
+        "flyout": "<b>Plain (airbrush):</b> your skin's colors go on the truck; see-through "
+                  "areas show the base color.<br>"
+                  "<b>Metallic:</b> the same, plus metallic flakes that sparkle and shift "
+                  "color with the light.<br>"
+                  "<b>Color mask:</b> your skin's red, green and blue areas each take a color "
+                  "the player picks in the shop.",
+        "why": "Pick one road. Plain is a fine choice: lots of skinners prefer a flat look. "
+               "The game doesn't allow metallic flakes on a color mask.",
+    },
+    "metallic": {
+        "booster": "These settings go in their own little file, pulled into the paint job "
+                   "by an @include line. SCS builds its metallic paint jobs the same way.",
+        "flyout": "<b>Flip color:</b> the tint you see at a glancing angle.<br>"
+                  "<b>Flake color:</b> the color of the sparkles.<br>"
+                  "<b>Flake scale:</b> higher means smaller, finer flakes.<br>"
+                  "<b>Density, shine, clearcoat:</b> how many flakes, how bright, and how "
+                  "the clear coat fades at the edges.<br><br>"
+                  "Unlocked colors can be changed by players in the shop.",
+    },
+    "mask": {
+        "booster": "The mask colors in your skin never show on the truck. Red, green and "
+                   "blue only choose which color picker paints that spot.",
+        "flyout": "<b>In the paint shop:</b> the 1st picker is the base color, then red "
+                  "areas = 2nd picker, green = 3rd, blue = 4th. Black areas show the base "
+                  "color.<br><br>Where the stripes land is up to your layout on the "
+                  "template.",
     },
 })

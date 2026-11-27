@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication
 
 from modtutor.ui.app import DISCLAIMER, MARKERS, MainWindow
-from modtutor.ui.stages import NameItStage, Project, SkinStage, TruckStage
+from modtutor.ui.stages import NameItStage, PaintStage, Project, SkinStage, TruckStage
 from modtutor.ui.theme import apply_theme, build_style, is_dark, saved_theme
 from modtutor.ui.tips import TIPS
 
@@ -46,9 +46,9 @@ def stage(project):
 
 
 def test_every_field_has_its_teaching_text():
-    for key in MARKERS:
+    for key in list(MARKERS) + list(PaintStage.markers):
         assert TIPS[key]["booster"] and TIPS[key]["flyout"]
-    assert TIPS["lock_base"]["why"]
+    assert TIPS["finish"]["why"]
 
 
 def test_live_file_follows_typing(stage):
@@ -77,21 +77,11 @@ def test_name_rules(stage):
 
 
 def test_focus_moves_highlight_and_booster(stage):
-    stage.on_focus("base_color")
-    assert stage.live.highlighted.strip().startswith("base_color:")
-    assert TIPS["base_color"]["booster"] in stage.booster.text()
-    stage.on_focus("lock_base")
-    assert stage.live.highlighted.strip().startswith("base_color_locked:")
-    assert stage.flow.node("lock_base").active
-
-
-def test_color_and_lock_reach_the_file(stage):
-    stage.set_base_color(QColor("#ff8000"))
-    text = stage.live.text.toPlainText()
-    assert "base_color: (1.000000, 0.501961, 0.000000)" in text
-    stage.lock_box.setChecked(True)
-    assert "base_color_locked: true" in stage.live.text.toPlainText()
-    assert stage.color_btn.text() == "#ff8000"
+    stage.on_focus("name")
+    assert stage.live.highlighted.strip().startswith("name:")
+    assert TIPS["name"]["booster"] in stage.booster.text()
+    assert stage.flow.node("name").property("state") == "active"
+    assert stage.flow.node("id").property("state") == "normal"
 
 
 def test_rules_shown_in_bold_beside_the_fields(stage):

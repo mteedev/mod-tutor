@@ -13,20 +13,21 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog,
-                               QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QPushButton, QRadioButton, QSplitter,
-                               QVBoxLayout, QWidget)
+                               QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+                               QListWidget, QListWidgetItem, QPushButton, QRadioButton,
+                               QSlider, QSplitter, QVBoxLayout, QWidget)
 
 from modtutor.core.library import (brand_of, cabin_label, mod_label, profile_label,
                                    remember_mod, remembered_mods, stock_profiles)
-from modtutor.core.paintjob import (BuildError, ID_RULES, NAME_RULES, PaintJobSpec,
-                                    check_id, load_skin, paint_job_text)
+from modtutor.core.paintjob import (BuildError, ColorMask, ID_RULES, Metallic, NAME_RULES,
+                                    PaintJobSpec, SCS_METALLIC_PRESET, check_id, load_skin,
+                                    paint_job_text, sui_text)
 from modtutor.core.scan import GAMES, scan_source
 from modtutor.core.sources import LockedArchive, UnsupportedSource
-from modtutor.ui.flow import Bubble, Diamond, FlowView
+from modtutor.ui.flow import Bubble, ChoiceDiamond, Diamond, FlowView
 from modtutor.ui.livefile import LiveFile
 from modtutor.ui.theme import settings
 from modtutor.ui.tips import TIPS
@@ -54,6 +55,7 @@ class Project:
         game = settings().value("last_game", "")
         self.game = game if game in GAMES else ""
         self.source = "stock"             # "stock" or "mod"
+        self.finish = ""                  # "plain", "metallic" or "colormask"; none at first
         self.profile = None               # the chosen truck's profile (dict)
         self.spec = PaintJobSpec(truck="", cabins=[], skin_png="", id="", name="")
 
@@ -74,6 +76,20 @@ class Project:
     def paint_job_path(self) -> str:
         s = self.preview_spec()
         return f"/def/vehicle/truck/{s.truck}/paint_job/{s.id}.sii"
+
+    def live_text(self) -> str:
+        """The paint job file, followed by any file it @includes, as the builder writes them."""
+        s = self.preview_spec()
+        text = paint_job_text(s)
+        folder = f"/def/vehicle/truck/{s.truck}/paint_job"
+        extra = []
+        if s.mode == "colormask" or s.mask:
+            extra.append((f"{s.id}_mask.sui", sui_text((s.mask or ColorMask()).settings())))
+        if s.metallic:
+            extra.append((f"{s.id}_metallic.sui", sui_text(s.metallic.settings())))
+        for name, body in extra:
+            text += f"\n// ---- {folder}/{name} (pulled in by the @include line) ----\n{body}"
+        return text
 
 
 class Stage(QWidget):
@@ -121,8 +137,7 @@ class Stage(QWidget):
 
     def refresh(self) -> None:
         self.flow.layout_flow()
-        self.live.show_file(self.project.paint_job_path(),
-                            paint_job_text(self.project.preview_spec()),
+        self.live.show_file(self.project.paint_job_path(), self.project.live_text(),
                             self.markers.get(self.current, ""))
 
     def on_focus(self, key: str) -> None:
@@ -456,8 +471,7 @@ class SkinStage(Stage):
 
 class NameItStage(Stage):
     title = "Name it"
-    markers = {"id": "accessory_paint_job_data", "name": "\tname:",
-               "base_color": "\tbase_color:", "lock_base": "base_color_locked"}
+    markers = {"id": "accessory_paint_job_data", "name": "\tname:"}
 
     def build(self) -> None:
         spec = self.project.spec
@@ -466,43 +480,12 @@ class NameItStage(Stage):
         self.id_edit.setMaxLength(40)     # longer than allowed, so the rule can explain it
         self.name_edit = QLineEdit(spec.name)
         self.name_edit.setPlaceholderText("Wide White Stripe")
-        self.color_btn = QPushButton()
-        self.color_btn.setAccessibleName("Pick base color")
-        self.color_btn.clicked.connect(self.pick_color)
-        self.lock_box = QCheckBox("Lock base color")
-        self.lock_box.setChecked(spec.base_color_locked)
         self.flow.add(Bubble("id", "ID", self.id_edit, rule_text(ID_RULES, "ID: "),
                              TIPS["id"]["flyout"]))
         self.flow.add(Bubble("name", "Name", self.name_edit, rule_text(NAME_RULES, "Name: "),
                              TIPS["name"]["flyout"]))
-        self.flow.add(Bubble("base_color", "Base color", self.color_btn, "Default is white.",
-                             TIPS["base_color"]["flyout"]))
-        self.flow.add(Diamond("lock_base", "Lock it?", self.lock_box,
-                              TIPS["lock_base"]["why"], TIPS["lock_base"]["flyout"]))
         self.id_edit.textChanged.connect(self.refresh)
         self.name_edit.textChanged.connect(self.refresh)
-        self.lock_box.toggled.connect(self.refresh)
-        self._show_color()
-
-    def pick_color(self) -> None:
-        start = QColor.fromRgbF(*self.project.spec.base_color)
-        color = QColorDialog.getColor(start, self, "Base color")
-        if color.isValid():
-            self.set_base_color(color)
-
-    def set_base_color(self, color: QColor) -> None:
-        self.project.spec.base_color = hex_to_rgb01(color)
-        self._show_color()
-        self.on_focus("base_color")
-        self.refresh()
-
-    def _show_color(self) -> None:
-        c = QColor.fromRgbF(*self.project.spec.base_color)
-        text = "black" if c.lightness() > 140 else "white"
-        self.color_btn.setText(c.name())
-        self.color_btn.setStyleSheet(f"background: {c.name()}; color: {text}; "
-                                     f"border: 1px solid #8a8984; border-radius: 6px; "
-                                     f"padding: 6px; font-family: monospace;")
 
     def id_error(self, force: bool = False) -> str:
         spec_id = self.id_edit.text()
@@ -528,7 +511,6 @@ class NameItStage(Stage):
         spec = self.project.spec
         spec.id = self.id_edit.text()
         spec.name = self.name_edit.text()
-        spec.base_color_locked = self.lock_box.isChecked()
         self.flow.node("id").set_error(self.id_error())
         self.flow.node("name").set_error(self.name_error())
         super().refresh()
@@ -540,6 +522,212 @@ class NameItStage(Stage):
             self.flow.node("name").set_error(self.name_error(force=True))
             self.flow.layout_flow()
         return problem
+
+
+# --------------------------------------------------------------------------
+# Stage 4: Paint
+# --------------------------------------------------------------------------
+
+class ColorPick(QWidget):
+    """A color button with its own "Lock this color" box (unticked: players may change it)."""
+    changed = Signal()
+
+    def __init__(self, title: str, color: tuple, locked: bool = False, label: str = "",
+                 parent=None):
+        super().__init__(parent)
+        self.title = title
+        self.color = tuple(color)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        if label:
+            self.label = QLabel(label)
+            self.label.setMinimumWidth(96)
+            lay.addWidget(self.label)
+        self.button = QPushButton()
+        self.button.setAccessibleName(f"Pick {title.lower()}")
+        self.button.setMinimumWidth(84)
+        self.button.clicked.connect(self.pick)
+        self.lock = QCheckBox("Lock this color")
+        self.lock.setChecked(locked)
+        self.lock.toggled.connect(lambda _on: self.changed.emit())
+        lay.addWidget(self.button)
+        lay.addWidget(self.lock)
+        lay.addStretch(1)
+        self._show()
+
+    @property
+    def locked(self) -> bool:
+        return self.lock.isChecked()
+
+    def pick(self) -> None:
+        color = QColorDialog.getColor(QColor.fromRgbF(*self.color), self, self.title)
+        if color.isValid():
+            self.set_color(color)
+
+    def set_color(self, color) -> None:
+        self.color = hex_to_rgb01(color) if isinstance(color, QColor) else tuple(color)
+        self._show()
+        self.changed.emit()
+
+    def _show(self) -> None:
+        c = QColor.fromRgbF(*self.color)
+        text = "black" if c.lightness() > 140 else "white"
+        self.button.setText(c.name())
+        self.button.setStyleSheet(f"background: {c.name()}; color: {text}; "
+                                  f"border: 1px solid #8a8984; border-radius: 6px; "
+                                  f"padding: 6px; font-family: monospace;")
+
+
+class SliderRow:
+    """One labeled slider with its value shown beside it. Values are floats; the
+    slider itself counts in steps."""
+
+    def __init__(self, grid: QGridLayout, row: int, label: str, lo: float, hi: float,
+                 step: float, value: float, on_change):
+        self.step = step
+        self.digits = 0 if step >= 1 else len(f"{step}".split(".")[1])
+        self.name = QLabel(label)
+        self.slider = QSlider(Qt.Horizontal)
+        self.slider.setAccessibleName(label)
+        self.slider.setRange(round(lo / step), round(hi / step))
+        self.shown = QLabel()
+        self.shown.setMinimumWidth(40)
+        self.shown.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        grid.addWidget(self.name, row, 0)
+        grid.addWidget(self.slider, row, 1)
+        grid.addWidget(self.shown, row, 2)
+        self.set(value)
+        self.slider.valueChanged.connect(lambda _v: (self._show(), on_change()))
+
+    @property
+    def value(self) -> float:
+        return round(self.slider.value() * self.step, self.digits)
+
+    def set(self, value: float) -> None:
+        self.slider.setValue(round(value / self.step))
+        self._show()
+
+    def _show(self) -> None:
+        self.shown.setText(f"{self.value:.{self.digits}f}")
+
+
+FINISHES = [("plain", "Plain (airbrush)"), ("metallic", "Metallic"), ("colormask", "Color mask")]
+
+
+class PaintStage(Stage):
+    title = "Paint"
+    markers = {"finish": "\tairbrush:", "base_color": "\tbase_color:",
+               "metallic": "flipflake", "mask": "mask_r_color"}
+
+    def build(self) -> None:
+        spec = self.project.spec
+        # Each road keeps its own settings, so trying another road and coming back loses nothing.
+        self.mask = spec.mask or ColorMask()
+        self.metallic = spec.metallic or Metallic(**SCS_METALLIC_PRESET)
+
+        self.finish = ChoiceDiamond("finish", "What finish?", FINISHES,
+                                    TIPS["finish"]["why"], TIPS["finish"]["flyout"])
+        self.finish.chosen.connect(self.choose_finish)
+
+        self.base = ColorPick("Base color", spec.base_color, spec.base_color_locked)
+        self.base.changed.connect(self.refresh)
+
+        mask_box = QWidget()
+        ml = QVBoxLayout(mask_box)
+        ml.setContentsMargins(0, 0, 0, 0)
+        self.mask_picks = {}
+        for ch, label, picker in (("red", "Red areas", "2nd"), ("green", "Green areas", "3rd"),
+                                  ("blue", "Blue areas", "4th")):
+            pick = ColorPick(f"{label} color", getattr(self.mask, ch),
+                             getattr(self.mask, f"{ch}_locked"),
+                             f"{label}\n= {picker} picker")
+            pick.setToolTip(f"{label} of your skin take the {picker} color picker in the shop.")
+            pick.changed.connect(self.refresh)
+            self.mask_picks[ch] = pick
+            ml.addWidget(pick)
+
+        met_box = QWidget()
+        mt = QVBoxLayout(met_box)
+        mt.setContentsMargins(0, 0, 0, 0)
+        m = self.metallic
+        self.flip_pick = ColorPick("Flip color", m.flip_color, m.flip_color_locked, "Flip color")
+        self.flake_pick = ColorPick("Flake color", m.flake_color, m.flake_color_locked,
+                                    "Flake color")
+        for pick in (self.flip_pick, self.flake_pick):
+            pick.changed.connect(self.refresh)
+            mt.addWidget(pick)
+        grid = QGridLayout()
+        grid.setColumnStretch(1, 1)
+        self.sliders = {
+            "flip_strength": SliderRow(grid, 0, "Flip strength", 0, 1, 0.01, m.flip_strength,
+                                       self.refresh),
+            "flake_uvscale": SliderRow(grid, 1, "Flake scale", 1, 64, 1, m.flake_uvscale,
+                                       self.refresh),
+            "flake_density": SliderRow(grid, 2, "Flake density", 0, 2, 0.01, m.flake_density,
+                                       self.refresh),
+            "flake_shininess": SliderRow(grid, 3, "Shine", 0, 100, 1, m.flake_shininess,
+                                         self.refresh),
+            "flake_clearcoat_rolloff": SliderRow(grid, 4, "Clearcoat", 0, 10, 0.1,
+                                                 m.flake_clearcoat_rolloff, self.refresh),
+        }
+        mt.addLayout(grid)
+        self.preset_btn = QPushButton("Reset to SCS preset")
+        self.preset_btn.clicked.connect(self.reset_preset)
+        mt.addWidget(self.preset_btn, 0, Qt.AlignLeft)
+
+        self.flow.add(self.finish)
+        self.flow.add(Bubble("base_color", "Base color", self.base,
+                             "Default is white. Unlocked: players can change it.",
+                             TIPS["base_color"]["flyout"], width=270))
+        self.flow.add(Bubble("metallic", "Metallic flakes", met_box,
+                             "Starts at SCS's own metallic settings.",
+                             TIPS["metallic"]["flyout"], width=360))
+        self.flow.add(Bubble("mask", "Mask colors", mask_box,
+                             "Black areas of your skin show the base color.",
+                             TIPS["mask"]["flyout"], width=340))
+        start = "" if not getattr(self.project, "finish", "") else self.project.finish
+        self.finish.choose(start)
+        self._show_roads(start)
+
+    def _show_roads(self, finish: str) -> None:
+        self.flow.set_shown("base_color", bool(finish))
+        self.flow.set_shown("metallic", finish == "metallic")
+        self.flow.set_shown("mask", finish == "colormask")
+
+    def choose_finish(self, finish: str) -> None:
+        self.project.finish = finish
+        self._show_roads(finish)
+        self.refresh()
+        self.on_focus("finish")
+
+    def reset_preset(self) -> None:
+        for key, value in SCS_METALLIC_PRESET.items():
+            self.sliders[key].set(value)
+        self.refresh()
+
+    def refresh(self) -> None:
+        if not hasattr(self, "sliders"):
+            return super().refresh()
+        spec = self.project.spec
+        finish = getattr(self.project, "finish", "")
+        spec.base_color, spec.base_color_locked = self.base.color, self.base.locked
+        for ch, pick in self.mask_picks.items():
+            setattr(self.mask, ch, pick.color)
+            setattr(self.mask, f"{ch}_locked", pick.locked)
+        m = self.metallic
+        m.flip_color, m.flip_color_locked = self.flip_pick.color, self.flip_pick.locked
+        m.flake_color, m.flake_color_locked = self.flake_pick.color, self.flake_pick.locked
+        for key, row in self.sliders.items():
+            setattr(m, key, row.value)
+        spec.mode = "colormask" if finish == "colormask" else "airbrush"
+        spec.mask = self.mask if finish == "colormask" else None
+        spec.metallic = self.metallic if finish == "metallic" else None
+        super().refresh()
+
+    def check(self) -> str:
+        if not getattr(self.project, "finish", ""):
+            return "Pick a finish. Plain is fine: lots of skinners go flat."
+        return ""
 
 
 class ComingStage(QWidget):

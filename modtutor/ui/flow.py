@@ -7,16 +7,23 @@ the normal way.
 
     view = FlowView()
     view.add(Bubble("id", "ID", editor=QLineEdit(), rule="lowercase..."))
-    view.add(Diamond("lock_base", "Lock it?", why="...", choice=QCheckBox("Lock")))
+    view.add(Diamond("altuv", "Alternate UV?", why="...", choice=QCheckBox("Yes")))
+    view.add(ChoiceDiamond("finish", "What finish?",
+                           [("plain", "Plain"), ("metallic", "Metallic")], why="..."))
     view.layout_flow()
+
+Diamond is a yes/no question. ChoiceDiamond is the standard for any pick of three
+or more: one labeled arrow per road, the chosen road lights up, the others dim
+but stay visible.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QPointF, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPolygonF
-from PySide6.QtWidgets import (QFrame, QGraphicsItem, QGraphicsObject, QGraphicsPathItem,
-                               QGraphicsProxyWidget, QGraphicsScene, QGraphicsView,
-                               QHBoxLayout, QLabel, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QFrame, QGraphicsItem, QGraphicsObject,
+                               QGraphicsPathItem, QGraphicsProxyWidget, QGraphicsScene,
+                               QGraphicsView, QHBoxLayout, QLabel, QRadioButton, QVBoxLayout,
+                               QWidget)
 
 from modtutor.ui.theme import ARROW_COLOR, ERROR_COLOR  # noqa: F401  (ERROR_COLOR re-exported)
 
@@ -180,16 +187,150 @@ class Diamond(QGraphicsObject):
         self.update()
 
 
+def arrow_path(start: QPointF, end: QPointF, head: float = 7) -> QPainterPath:
+    """A left-to-right arrow. If the ends are at different heights it bends twice
+    (across, up or down, across), like a hand-drawn flowchart."""
+    path = QPainterPath(start)
+    if abs(start.y() - end.y()) > 0.5:
+        bend = start.x() + 18 if end.x() - start.x() > 36 else (start.x() + end.x()) / 2
+        path.lineTo(bend, start.y())
+        path.lineTo(bend, end.y())
+    path.lineTo(end)
+    path.moveTo(end)
+    path.lineTo(end.x() - head, end.y() - head / 1.6)
+    path.moveTo(end)
+    path.lineTo(end.x() - head, end.y() + head / 1.6)
+    return path
+
+
+class ChoiceDiamond(QGraphicsObject):
+    """A decision with three or more roads. Each road is a labeled arrow out of the
+    diamond. Nothing is picked at first; the picked road lights up and the others dim
+    but stay visible, so people can see the roads they didn't take."""
+    focused = Signal(str)
+    chosen = Signal(str)
+    SIZE = 84
+    BRANCH = 64          # length of the road arrows
+    SPACING = 46         # distance between roads
+
+    def __init__(self, key: str, question: str, options: list, why: str, flyout: str = ""):
+        super().__init__()
+        self.key = key
+        self.question = question
+        self.active = False
+        self.value = ""
+        self.setFlag(QGraphicsItem.ItemHasNoContents, False)
+        self.group = QButtonGroup(self)
+        self.group.setExclusive(True)
+        self.buttons = {}
+        self.roads = {}                  # value -> proxy holding its radio button
+        self._watch = _FocusWatcher(lambda: self.focused.emit(self.key))
+        n = len(options)
+        cy = self.SIZE / 2
+        for i, (value, label) in enumerate(options):
+            btn = QRadioButton(label)
+            btn.setProperty("value", value)
+            btn.setObjectName("road")
+            btn.setAttribute(Qt.WA_TranslucentBackground)
+            btn.installEventFilter(self._watch)
+            self.group.addButton(btn)
+            btn.toggled.connect(lambda on, v=value: on and self._pick(v))
+            proxy = QGraphicsProxyWidget(self)
+            proxy.setWidget(btn)
+            btn.adjustSize()
+            y = cy + (i - (n - 1) / 2) * self.SPACING
+            proxy.setPos(self.SIZE + self.BRANCH, y - btn.height() / 2)
+            self.buttons[value] = btn
+            self.roads[value] = proxy
+        holder = QWidget()
+        holder.setObjectName("diamondNotes")
+        holder.setAttribute(Qt.WA_TranslucentBackground)
+        row = QHBoxLayout(holder)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.why = QLabel(f"<b>Why:</b> {why}")
+        self.why.setObjectName("diamondWhy")
+        self.why.setWordWrap(True)
+        self.why.setFixedWidth(230)
+        row.addWidget(self.why)
+        if flyout:
+            self.badge = info_badge(flyout)
+            row.addWidget(self.badge, 0, Qt.AlignTop)
+        self.notes = QGraphicsProxyWidget(self)
+        self.notes.setWidget(holder)
+        holder.adjustSize()
+        lowest = max(p.pos().y() + p.size().height() for p in self.roads.values())
+        self.notes.setPos(0, max(self.SIZE, lowest) + 10)
+
+    def road_y(self, value: str) -> float:
+        """Local height of a road's arrow, so the flow can carry on from it."""
+        p = self.roads[value]
+        return p.pos().y() + p.size().height() / 2
+
+    def exit_y(self):
+        return self.road_y(self.value) if self.value else None
+
+    def width(self) -> float:
+        roads = max(p.pos().x() + p.size().width() for p in self.roads.values())
+        return max(roads, self.notes.size().width())
+
+    def choose(self, value: str) -> None:
+        """Pick a road from code ("" clears it)."""
+        if not value:
+            self.group.setExclusive(False)
+            for b in self.buttons.values():
+                b.setChecked(False)
+            self.group.setExclusive(True)
+            self._pick("")
+        else:
+            self.buttons[value].setChecked(True)
+
+    def _pick(self, value: str) -> None:
+        self.value = value
+        for v, proxy in self.roads.items():
+            proxy.setOpacity(1.0 if not value or v == value else 0.45)
+        self.update()
+        self.focused.emit(self.key)
+        self.chosen.emit(value)
+
+    def boundingRect(self):
+        r = QRectF(0, 0, self.SIZE + self.BRANCH, self.SIZE)
+        return r.united(self.childrenBoundingRect()).adjusted(-4, -4, 4, 4)
+
+    def paint(self, painter: QPainter, option, widget=None):
+        pal = self.scene().palette() if self.scene() else None
+        s = self.SIZE
+        poly = QPolygonF([QPointF(s / 2, 0), QPointF(s, s / 2), QPointF(s / 2, s), QPointF(0, s / 2)])
+        painter.setRenderHint(QPainter.Antialiasing)
+        accent = pal.highlight().color() if pal else QColor("#378add")
+        fill = QColor("#ef9f27")
+        fill.setAlpha(50)
+        painter.setBrush(QBrush(fill))
+        painter.setPen(QPen(accent if self.active else QColor("#ba7517"), 2 if self.active else 1))
+        painter.drawPolygon(poly)
+        painter.setPen(pal.text().color() if pal else QColor("black"))
+        painter.drawText(poly.boundingRect().adjusted(8, 8, -8, -8),
+                         Qt.AlignCenter | Qt.TextWordWrap, self.question)
+        painter.setBrush(Qt.NoBrush)
+        for value in self.roads:
+            start = QPointF(s, s / 2)
+            end = QPointF(s + self.BRANCH - 6, self.road_y(value))
+            if self.value == value:
+                color, width = QColor(accent), 2.5
+            else:
+                color, width = QColor(ARROW_COLOR), 2
+                if self.value:
+                    color.setAlpha(90)
+            painter.setPen(QPen(color, width, Qt.SolidLine, Qt.RoundCap))
+            painter.drawPath(arrow_path(start, end))
+
+    def set_active(self, active: bool) -> None:
+        self.active = active
+        self.update()
+
+
 class Arrow(QGraphicsPathItem):
     def __init__(self, start: QPointF, end: QPointF, color: QColor):
-        path = QPainterPath(start)
-        path.lineTo(end)
-        head = 7
-        path.moveTo(end)
-        path.lineTo(end.x() - head, end.y() - head / 1.6)
-        path.moveTo(end)
-        path.lineTo(end.x() - head, end.y() + head / 1.6)
-        super().__init__(path)
+        super().__init__(arrow_path(start, end))
         self.setPen(QPen(color, 2, Qt.SolidLine, Qt.RoundCap))
 
 
@@ -217,6 +358,12 @@ class FlowView(QGraphicsView):
         node.focused.connect(self._on_focus)
         self.nodes.append((node.key, node, item))
 
+    def set_shown(self, key: str, shown: bool) -> None:
+        """Show or hide a node; hidden nodes take no room and get no arrows."""
+        for k, node, item in self.nodes:
+            if k == key:
+                item.setVisible(shown)
+
     def node(self, key: str):
         return next(n for k, n, _ in self.nodes if k == key)
 
@@ -231,10 +378,18 @@ class FlowView(QGraphicsView):
         self.arrows.clear()
         top = 24.0
         x, mid = 24.0, top + 46          # arrows line up with the input row
-        prev_right = None
+        prev_right, prev_y = None, mid
         color = QColor(ARROW_COLOR)
         for _, node, item in self.nodes:
-            if isinstance(node, Diamond):
+            if not item.isVisible():
+                continue
+            exit_y = mid
+            if isinstance(node, ChoiceDiamond):
+                item.setPos(x, mid - ChoiceDiamond.SIZE / 2)
+                left, right = x, x + node.width()
+                local = node.exit_y()
+                exit_y = None if local is None else mid - ChoiceDiamond.SIZE / 2 + local
+            elif isinstance(node, Diamond):
                 item.setPos(x, mid - Diamond.SIZE / 2)
                 left, right, width = x, x + Diamond.SIZE, Diamond.SIZE
                 notes_w = node.notes.size().width()
@@ -245,9 +400,11 @@ class FlowView(QGraphicsView):
                 item.setPos(x, top)
                 left, right, width = x, x + node.width(), node.width()
             if prev_right is not None:
-                arrow = Arrow(QPointF(prev_right + 8, mid), QPointF(left - 8, mid), color)
+                arrow = Arrow(QPointF(prev_right + 8, prev_y), QPointF(left - 8, mid), color)
                 self.scene().addItem(arrow)
                 self.arrows.append(arrow)
-            prev_right = right
+            # A choice with no road picked yet has no way out, so nothing gets an arrow from it.
+            prev_right = right if exit_y is not None else None
+            prev_y = exit_y if exit_y is not None else mid
             x = right + GAP
         self.scene().setSceneRect(self.scene().itemsBoundingRect().adjusted(-16, -16, 16, 16))

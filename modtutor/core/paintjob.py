@@ -77,6 +77,12 @@ class Metallic:
         return out
 
 
+# The flake numbers SCS uses on its own metallic paint jobs (its .sui files). Mod Tutor
+# starts the Metallic sliders here; the Metallic() defaults above are the wiki's defaults.
+SCS_METALLIC_PRESET = {"flip_strength": 0.93, "flake_uvscale": 20.0, "flake_density": 0.6,
+                       "flake_shininess": 30.0, "flake_clearcoat_rolloff": 5.0}
+
+
 @dataclass
 class ColorMask:
     """Color-changing settings: the default color for each mask channel and its lock."""

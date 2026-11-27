@@ -15,7 +15,8 @@ from PySide6.QtGui import QActionGroup
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
 
-from modtutor.ui.stages import (ComingStage, NameItStage, Project, SkinStage, TruckStage,
+from modtutor.ui.stages import (ComingStage, NameItStage, PaintStage, Project, SkinStage,
+                                TruckStage,
                                 hex_to_rgb01, rule_text)  # noqa: F401 (re-exported for callers)
 from modtutor.ui.theme import THEMES, apply_theme, saved_theme
 
@@ -61,7 +62,8 @@ class MainWindow(QMainWindow):
         self.strip = StageStrip()
         self.pages = QStackedWidget()
         self.stages = [TruckStage(self.project), SkinStage(self.project),
-                       NameItStage(self.project)] + [ComingStage(t) for t in STAGES[3:]]
+                       NameItStage(self.project), PaintStage(self.project)]
+        self.stages += [ComingStage(t) for t in STAGES[4:]]
         for st in self.stages:
             self.pages.addWidget(st)
         central = QWidget()
