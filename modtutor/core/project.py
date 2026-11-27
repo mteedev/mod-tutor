@@ -18,7 +18,7 @@ import os
 from dataclasses import asdict, fields
 
 from .paintjob import ColorMask, Metallic, PaintJobSpec
-from .pictures import PictureView, font_missing, layer_from_dict
+from .pictures import PictureView, ShopTweak, font_missing, layer_from_dict
 
 FORMAT = "mod-tutor-project"
 VERSION = 1
@@ -42,7 +42,7 @@ def _known(cls, d: dict) -> dict:
 
 def spec_to_dict(spec: PaintJobSpec) -> dict:
     out = asdict(spec)
-    for key in ("mask", "metallic", "picture_view"):
+    for key in ("mask", "metallic", "picture_view", "shop_tweak"):
         if getattr(spec, key) is None:
             out[key] = None
     return out
@@ -50,7 +50,8 @@ def spec_to_dict(spec: PaintJobSpec) -> dict:
 
 def spec_from_dict(d: dict) -> PaintJobSpec:
     d = _tuples(_known(PaintJobSpec, d))
-    for key, cls in (("mask", ColorMask), ("metallic", Metallic), ("picture_view", PictureView)):
+    for key, cls in (("mask", ColorMask), ("metallic", Metallic), ("picture_view", PictureView),
+                     ("shop_tweak", ShopTweak)):
         if d.get(key) is not None:
             d[key] = cls(**_tuples(_known(cls, d[key])))
     d.setdefault("truck", "")

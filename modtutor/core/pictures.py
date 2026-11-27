@@ -36,6 +36,27 @@ class PictureView:
                            min(max(self.zoom, 1.0), 8.0))
 
 
+@dataclass
+class ShopTweak:
+    """Fine-tuning of the skin behind the shop icon only, on top of the shared view:
+    dx, dy shift the centre (fractions of the skin), scale multiplies the zoom."""
+    dx: float = 0.0
+    dy: float = 0.0
+    scale: float = 1.0
+
+    def is_set(self) -> bool:
+        return (self.dx, self.dy, self.scale) != (0.0, 0.0, 1.0)
+
+
+def view_for(spec, shop: bool = False) -> PictureView:
+    """The view a picture uses: the shared one, plus the shop tweak for the shop icon."""
+    v = spec.picture_view or PictureView()
+    t = getattr(spec, "shop_tweak", None)
+    if shop and t is not None:
+        v = PictureView(v.cx + t.dx, v.cy + t.dy, v.zoom * t.scale)
+    return v.clamped()
+
+
 def _rgb255(c) -> tuple:
     return tuple(int(round(v * 255)) for v in c)
 
@@ -130,6 +151,9 @@ class TextLayer:
     y: float = 0.5                # middle of the text, down the picture
     align: str = "center"         # x is the text's left edge, centre or right edge
     on_shop: bool = True          # also on the 256 x 64 shop icon
+    shop_dx: float = 0.0          # fine-tuning on the shop icon only (Ctrl + drag/scroll):
+    shop_dy: float = 0.0          # added to x and y, and
+    shop_scale: float = 1.0       # multiplying the size
     kind: str = "text"
 
 
@@ -142,7 +166,14 @@ class StickerLayer:
     y: float = 0.25
     align: str = "center"
     on_shop: bool = True
+    shop_dx: float = 0.0          # fine-tuning on the shop icon only (Ctrl + drag/scroll):
+    shop_dy: float = 0.0          # added to x and y, and
+    shop_scale: float = 1.0       # multiplying the size
     kind: str = "sticker"
+
+
+def shop_tweaked(layer) -> bool:
+    return (layer.shop_dx, layer.shop_dy, layer.shop_scale) != (0.0, 0.0, 1.0)
 
 
 def layer_from_dict(d: dict):
@@ -228,10 +259,15 @@ def draw_sticker(pic: Image.Image, layer: StickerLayer) -> tuple:
 def draw_layers(pic: Image.Image, layers, shop: bool = False) -> list:
     """Draw the layers in order (first = bottom). Returns [(index, box)] for the ones drawn,
     so an editor can tell which layer is under the mouse."""
+    from dataclasses import replace
     boxes = []
     for i, layer in enumerate(layers or []):
         if shop and not layer.on_shop:
             continue
+        if shop:
+            layer = replace(layer, x=min(max(layer.x + layer.shop_dx, 0.0), 1.0),
+                            y=min(max(layer.y + layer.shop_dy, 0.0), 1.0),
+                            size=layer.size * layer.shop_scale)
         box = draw_sticker(pic, layer) if layer.kind == "sticker" else draw_text(pic, layer)
         if box:
             boxes.append((i, box))

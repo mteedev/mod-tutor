@@ -149,3 +149,11 @@ def test_builder_draws_layers_on_automatic_pictures_only(tmp_path):
     jpg = next(f for f in r.files if f.path == "/mod_icon.jpg")
     img = Image.open(BytesIO(jpg.data)).convert("RGB")
     assert any(img.getpixel((x, 81))[0] > 180 for x in range(100, 176))
+
+
+def test_shop_tweak_only_changes_the_shop_view():
+    from modtutor.core.pictures import ShopTweak, view_for
+    s = spec(picture_view=PictureView(0.5, 0.5, 2.0), shop_tweak=ShopTweak(0.1, -0.1, 1.5))
+    assert view_for(s) == PictureView(0.5, 0.5, 2.0)
+    v = view_for(s, shop=True)
+    assert (round(v.cx, 6), round(v.cy, 6), v.zoom) == (0.6, 0.4, 3.0)

@@ -360,3 +360,60 @@ def test_library_shelf(tmp_path):
     assert os.path.isfile(tmp_path / "logo.png")
     remove_from_shelf(a, root)
     assert shelf_stickers(root) == [b]
+
+
+# ---- Ctrl fine-tuning of the shop icon --------------------------------------
+
+def test_ctrl_drag_moves_a_layer_on_the_shop_icon_only(stage):
+    stage.editor.add_text()
+    layer = stage.project.spec.layers[0]
+    x0 = layer.x
+    (_i, mm_before), = stage.preview.boxes
+    (_i, shop_before), = stage.shop_boxes
+    stage.preview.shop_layer_dragged.emit(0, -0.2, 0.0)
+    (_i, mm_after), = stage.preview.boxes
+    (_i, shop_after), = stage.shop_boxes
+    assert layer.x == x0 and mm_after == mm_before              # Mod Manager untouched
+    assert shop_after[0] < shop_before[0]                       # shop icon moved left
+    assert "(shop icon fine-tuned)" in stage.editor.list.item(0).text()
+    stage.preview.layer_dragged.emit(0, 0.1, 0.0)               # plain drag: both move,
+    assert abs(layer.shop_dx + 0.2) < 1e-9                      # the tweak stays on top
+
+
+def test_ctrl_scroll_sizes_a_layer_on_the_shop_icon_only(stage):
+    stage.editor.add_text()
+    layer = stage.project.spec.layers[0]
+    stage.preview.shop_layer_scaled.emit(0, -3)
+    assert layer.size == 0.22 and layer.shop_scale < 1
+
+
+def test_ctrl_pan_and_zoom_the_shop_background_only(stage):
+    view = stage.project.spec.picture_view
+    stage.preview.shop_panned.emit(0.0, 0.3)
+    stage.preview.shop_zoomed.emit(2)
+    t = stage.project.spec.shop_tweak
+    assert t.dy < 0 and t.scale > 1 and stage.project.spec.picture_view == view
+
+
+def test_match_shop_clears_every_tweak(stage):
+    stage.editor.add_text()
+    stage.preview.shop_layer_dragged.emit(0, 0.1, 0.1)
+    stage.preview.shop_zoomed.emit(2)
+    stage.match_shop()
+    layer = stage.project.spec.layers[0]
+    assert stage.project.spec.shop_tweak is None
+    assert (layer.shop_dx, layer.shop_dy, layer.shop_scale) == (0.0, 0.0, 1.0)
+    assert "fine-tuned" not in stage.editor.list.item(0).text()
+
+
+def test_tweaks_reach_the_built_shop_icon_and_project_file(stage, tmp_path):
+    from io import BytesIO
+    from modtutor.core.project import load_project, save_project
+    from modtutor.core.textures import dds_bytes  # noqa: F401  (only to be sure it imports)
+    stage.editor.add_text()
+    stage.preview.shop_layer_dragged.emit(0, 0.1, 0.0)
+    stage.preview.shop_zoomed.emit(1)
+    path = str(tmp_path / "p.mtproj")
+    save_project(path, {"game": "ats"}, stage.project.spec)
+    _m, back, _p = load_project(path)
+    assert back.layers[0].shop_dx == 0.1 and back.shop_tweak.scale > 1

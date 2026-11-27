@@ -123,6 +123,7 @@ class PaintJobSpec:
     mod_icon: Optional[str] = None     # Mod Manager picture; made from the skin if missing
     picture_view: Optional[object] = None  # pictures.PictureView: the part of the skin the
                                            # automatic pictures show (middle if missing)
+    shop_tweak: Optional[object] = None   # pictures.ShopTweak: the shop icon's own view tweak
     layers: list = field(default_factory=list)  # pictures.TextLayer / StickerLayer, drawn on
                                                 # the automatic pictures, first = bottom
 
@@ -349,9 +350,9 @@ def _picture(path: Optional[str], skin: Image.Image, size: tuple, spec: PaintJob
             return _fit(Image.open(path), size, background)
         except OSError as exc:
             raise BuildError(f"Couldn't open the {label} {path}: {exc}") from None
-    from .pictures import draw_layers
+    from .pictures import draw_layers, view_for
     notes.append(f"No {label} given; made one from the skin, painted the way the game shows it.")
-    pic = auto_picture(skin, spec, size, spec.picture_view, painted)
+    pic = auto_picture(skin, spec, size, view_for(spec, shop=(size == ICON_SIZE)), painted)
     draw_layers(pic, spec.layers, shop=(size == ICON_SIZE))
     return pic.convert("RGBA")
 

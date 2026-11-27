@@ -28,9 +28,10 @@ from modtutor.core.paintjob import (BuildError, ColorMask, ICON_SIZE, ID_RULES, 
                                     MOD_ICON_SIZE, NAME_RULES, PaintJobSpec,
                                     SCS_METALLIC_PRESET, _fit, check_id, load_skin,
                                     paint_job_text, sui_text, ui_mat_text)
-from modtutor.core.pictures import (BUNDLED_FONTS, PictureView, StickerLayer, TextLayer,
-                                    auto_picture, crop_box, draw_layers, painted_skin,
-                                    starting_layout, system_fonts)
+from modtutor.core.pictures import (BUNDLED_FONTS, PictureView, ShopTweak, StickerLayer,
+                                    TextLayer, auto_picture, crop_box, draw_layers,
+                                    painted_skin, shop_tweaked, starting_layout,
+                                    system_fonts, view_for)
 from modtutor.core.scan import GAMES, scan_source
 from modtutor.core.sources import LockedArchive, UnsupportedSource
 from modtutor.ui.flow import Bubble, ChoiceDiamond, Diamond, FlowView
@@ -878,6 +879,11 @@ class PicturePreview(QLabel):
     layer_picked = Signal(int)            # -1 = clicked the background
     layer_dragged = Signal(int, float, float)   # index, dx and dy as fractions of the picture
     dropped = Signal(str, float, float)   # a picture dropped from the file manager, at x, y
+    # Ctrl held: fine-tune the shop icon only
+    shop_layer_dragged = Signal(int, float, float)
+    shop_layer_scaled = Signal(int, float)
+    shop_panned = Signal(float, float)    # fractions of the preview's width and height
+    shop_zoomed = Signal(float)
     SCALE = 1.25
 
     def __init__(self, parent=None):
@@ -937,8 +943,13 @@ class PicturePreview(QLabel):
         if self._last is not None:
             pos = event.position()
             dx, dy = pos.x() - self._last.x(), pos.y() - self._last.y()
+            fx, fy = dx / self.width(), dy / self.height()
+            shop = bool(event.modifiers() & Qt.ControlModifier)
             if self._layer >= 0:
-                self.layer_dragged.emit(self._layer, dx / self.width(), dy / self.height())
+                (self.shop_layer_dragged if shop else self.layer_dragged).emit(self._layer, fx, fy)
+            elif shop:
+                if self.draggable:
+                    self.shop_panned.emit(fx, fy)
             else:
                 self.drag_by(dx, dy)
             self._last = pos
@@ -949,7 +960,16 @@ class PicturePreview(QLabel):
         self.setCursor(Qt.OpenHandCursor)
 
     def wheelEvent(self, event):
-        self.zoom_by(event.angleDelta().y() / 120)
+        steps = event.angleDelta().y() / 120
+        if event.modifiers() & Qt.ControlModifier:
+            pos = event.position()
+            layer = self.layer_at(pos.x(), pos.y())
+            if layer >= 0:
+                self.shop_layer_scaled.emit(layer, steps)
+            elif self.draggable:
+                self.shop_zoomed.emit(steps)
+            return
+        self.zoom_by(steps)
 
     @staticmethod
     def dropped_picture(mime) -> str:
@@ -1048,7 +1068,10 @@ class LayerEditor(QWidget):
         lay.addLayout(lrow)
 
         self.panels = QStackedWidget()
-        self.panels.addWidget(QLabel("Add a text or a sticker, or click one on the picture."))
+        hint = QLabel("Add a text or a sticker, or click one on the picture.")
+        hint.setWordWrap(True)
+        hint.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self.panels.addWidget(hint)
         self.panels.addWidget(self._text_panel())
         self.panels.addWidget(self._sticker_panel())
         lay.addWidget(self.panels)
@@ -1126,8 +1149,10 @@ class LayerEditor(QWidget):
     def label(layer) -> str:
         if layer.kind == "sticker":
             name = layer.path.replace("\\", "/").rsplit("/", 1)[-1] or "no picture"
-            return f"Sticker: {name}"
-        return f"Text: {layer.text or '(empty)'}"
+            text = f"Sticker: {name}"
+        else:
+            text = f"Text: {layer.text or '(empty)'}"
+        return text + ("  (shop icon fine-tuned)" if shop_tweaked(layer) else "")
 
     def fill(self) -> None:
         self.list.blockSignals(True)
@@ -1304,6 +1329,26 @@ class LayerEditor(QWidget):
             self.fill()
             self.changed.emit()
 
+    def shop_drag(self, index: int, dx: float, dy: float) -> None:
+        if 0 <= index < len(self.layers):
+            layer = self.layers[index]
+            layer.shop_dx = min(max(layer.shop_dx + dx, -1.0), 1.0)
+            layer.shop_dy = min(max(layer.shop_dy + dy, -1.0), 1.0)
+            self._relabel(index)
+            self.changed.emit()
+
+    def shop_scale(self, index: int, steps: float) -> None:
+        if 0 <= index < len(self.layers):
+            layer = self.layers[index]
+            layer.shop_scale = min(max(layer.shop_scale * (1.1 ** steps), 0.2), 5.0)
+            self._relabel(index)
+            self.changed.emit()
+
+    def _relabel(self, index: int) -> None:
+        item = self.list.item(len(self.layers) - 1 - index)
+        if item:
+            item.setText(self.label(self.layers[index]))
+
     def drag(self, index: int, dx: float, dy: float) -> None:
         if 0 <= index < len(self.layers):
             layer = self.layers[index]
@@ -1358,11 +1403,19 @@ class IconsStage(Stage):
         self.shop_preview.setObjectName("picturePreview")
         self.reset_btn = QPushButton("Back to the middle")
         self.reset_btn.clicked.connect(self.reset_view)
+        self.match_btn = QPushButton("Match shop to Mod Manager")
+        self.match_btn.setToolTip("Clears every Ctrl fine-tune, so the shop icon follows the "
+                                  "Mod Manager picture again.")
+        self.match_btn.clicked.connect(self.match_shop)
         pl.addWidget(QLabel(f"Mod Manager ({MOD_ICON_SIZE[0]} x {MOD_ICON_SIZE[1]}, shown larger)"))
         pl.addWidget(self.preview)
         pl.addWidget(QLabel(f"Paint shop ({ICON_SIZE[0]} x {ICON_SIZE[1]}, actual size)"))
         pl.addWidget(self.shop_preview)
-        pl.addWidget(self.reset_btn, 0, Qt.AlignLeft)
+        btns = QHBoxLayout()
+        btns.addWidget(self.reset_btn)
+        btns.addWidget(self.match_btn)
+        btns.addStretch(1)
+        pl.addLayout(btns)
         self.flow.add(Bubble("pictures", "Your pictures", pics, "",
                              TIPS["pictures"]["flyout"], width=450))
         self.editor = LayerEditor(self.project)
@@ -1370,6 +1423,10 @@ class IconsStage(Stage):
         self.preview.layer_picked.connect(self.editor.select)
         self.preview.layer_dragged.connect(self.editor.drag)
         self.preview.dropped.connect(self.editor.add_sticker)
+        self.preview.shop_layer_dragged.connect(self.editor.shop_drag)
+        self.preview.shop_layer_scaled.connect(self.editor.shop_scale)
+        self.preview.shop_panned.connect(self.shop_pan)
+        self.preview.shop_zoomed.connect(self.shop_zoom)
         self.flow.add(Bubble("layers", "Text & stickers", self.editor,
                              "On the automatic pictures only. Drag them on the picture, "
                              "or drop a PNG from your file manager onto it.",
@@ -1434,6 +1491,34 @@ class IconsStage(Stage):
         self.preview.view = PictureView()
         self.view_moved()
 
+    # --- shop icon fine-tuning (Ctrl) ---------------------------------------------
+    def _tweak(self) -> ShopTweak:
+        spec = self.project.spec
+        if spec.shop_tweak is None:
+            spec.shop_tweak = ShopTweak()
+        return spec.shop_tweak
+
+    def shop_pan(self, fx: float, fy: float) -> None:
+        """Ctrl + drag on the background: move the skin behind the shop icon only."""
+        size = 1000
+        l, t, r, b = crop_box(size, ICON_SIZE, view_for(self.project.spec, shop=True))
+        tw = self._tweak()
+        tw.dx -= fx * (r - l) / size
+        tw.dy -= fy * (b - t) / size
+        self.render()
+
+    def shop_zoom(self, steps: float) -> None:
+        tw = self._tweak()
+        tw.scale = min(max(tw.scale * (1.15 ** steps), 0.25), 8.0)
+        self.render()
+
+    def match_shop(self) -> None:
+        self.project.spec.shop_tweak = None
+        for layer in self.project.spec.layers:
+            layer.shop_dx, layer.shop_dy, layer.shop_scale = 0.0, 0.0, 1.0
+        self.editor.fill()
+        self.render()
+
     def painted(self):
         """The skin as the game paints it, cached until the skin or colors change."""
         spec = self.project.spec
@@ -1466,10 +1551,12 @@ class IconsStage(Stage):
         painted = self.painted()
         if painted is None:
             return None
-        pic = auto_picture(None, spec, size, spec.picture_view, painted)
+        pic = auto_picture(None, spec, size, view_for(spec, shop=(slot == "shop")), painted)
         boxes = draw_layers(pic, spec.layers, shop=(slot == "shop"))
         if slot == "mm":
             self.preview.boxes = boxes
+        else:
+            self.shop_boxes = boxes
         return pic
 
     def render(self) -> None:
@@ -1480,7 +1567,9 @@ class IconsStage(Stage):
         self.preview.draggable = not spec.mod_icon
         self.preview.setCursor(Qt.ArrowCursor if spec.mod_icon else Qt.OpenHandCursor)
         self.reset_btn.setEnabled(not both_own)
+        self.match_btn.setEnabled(not (spec.icon_png or spec.mod_icon))
         self.preview.boxes = []
+        self.shop_boxes = []
         if getattr(self, "_layers_shown", True) != (not both_own):
             self._layers_shown = not both_own
             self.flow.set_shown("layers", not both_own)
@@ -1489,8 +1578,8 @@ class IconsStage(Stage):
         if both_own:
             node.rule.setText("Both are your own pictures, so there's nothing to drag.")
         else:
-            node.rule.setText("Drag to choose what shows. Scroll to zoom. The automatic "
-                              "pictures paint your skin the way the game will.")
+            node.rule.setText("Drag to choose what shows. Scroll to zoom. Hold Ctrl while "
+                              "dragging or scrolling to fine-tune the shop icon only.")
         node.rule.show()
         for slot, label in (("mm", self.preview), ("shop", self.shop_preview)):
             pic = self.picture(slot)
@@ -1501,16 +1590,19 @@ class IconsStage(Stage):
                 pix = to_pixmap(pic)
                 if label is self.preview:
                     pix = pix.scaled(label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                    self._mark_selected(pix)
+                    self._mark_selected(pix, self.preview.boxes, MOD_ICON_SIZE)
+                else:
+                    self._mark_selected(pix, self.shop_boxes, ICON_SIZE)
                 label.setPixmap(pix)
 
-    def _mark_selected(self, pix: QPixmap) -> None:
+    def _mark_selected(self, pix: QPixmap, boxes: list, size: tuple) -> None:
         """A dashed box around the selected layer, on screen only (never in the mod)."""
         sel = self.editor.sel
-        box = next((b for i, b in self.preview.boxes if i == sel), None)
-        if box is None or self.project.spec.mod_icon:
+        box = next((b for i, b in boxes if i == sel), None)
+        own = self.project.spec.mod_icon if size == MOD_ICON_SIZE else self.project.spec.icon_png
+        if box is None or own:
             return
-        k = pix.width() / MOD_ICON_SIZE[0]
+        k = pix.width() / size[0]
         l, t, r, b = (v * k for v in box)
         painter = QPainter(pix)
         painter.setPen(QPen(QColor("#ffd54a"), 1.5, Qt.DashLine))
