@@ -121,6 +121,8 @@ class PaintJobSpec:
     multiplayer_optional: bool = False
     icon_png: Optional[str] = None     # 256x64 paint shop icon; made from the skin if missing
     mod_icon: Optional[str] = None     # Mod Manager picture; made from the skin if missing
+    picture_view: Optional[object] = None  # pictures.PictureView: the part of the skin the
+                                           # automatic pictures show (middle if missing)
 
 
 @dataclass
@@ -335,16 +337,16 @@ def _fit(img: Image.Image, size: tuple, background) -> Image.Image:
 
 
 def _picture(path: Optional[str], skin: Image.Image, size: tuple, spec: PaintJobSpec,
-             label: str, notes: list) -> Image.Image:
-    background = tuple(int(v * 255) for v in spec.base_color) + (255,)
+             label: str, notes: list, painted=None) -> Image.Image:
+    from .pictures import auto_picture
     if path:
+        background = tuple(int(v * 255) for v in spec.base_color) + (255,)
         try:
             return _fit(Image.open(path), size, background)
         except OSError as exc:
             raise BuildError(f"Couldn't open the {label} {path}: {exc}") from None
-    notes.append(f"No {label} given; made one from the skin over the base color. "
-                 f"Swap in your own for a nicer look.")
-    return _fit(skin, size, background)
+    notes.append(f"No {label} given; made one from the skin, painted the way the game shows it.")
+    return auto_picture(skin, spec, size, spec.picture_view, painted).convert("RGBA")
 
 
 # --------------------------------------------------------------------------
@@ -363,7 +365,10 @@ def build_paintjob(spec: PaintJobSpec, profile: Optional[dict] = None) -> BuildR
           "Tells the Mod Manager this mod's title, author, version and that it's a paint job.")
     r.add("/mod_description.txt", (spec.description or spec.name) + "\n",
           "The text shown in the Mod Manager's info panel.")
-    mod_icon = _picture(spec.mod_icon, skin, MOD_ICON_SIZE, spec, "Mod Manager picture", r.notes)
+    from .pictures import painted_skin
+    painted = None if (spec.mod_icon and spec.icon_png) else painted_skin(skin, spec)
+    mod_icon = _picture(spec.mod_icon, skin, MOD_ICON_SIZE, spec, "Mod Manager picture", r.notes,
+                        painted)
     buf = io.BytesIO()
     mod_icon.convert("RGB").save(buf, "JPEG", quality=92)
     r.add("/mod_icon.jpg", buf.getvalue(),
@@ -382,7 +387,7 @@ def build_paintjob(spec: PaintJobSpec, profile: Optional[dict] = None) -> BuildR
               "Metallic flake settings (flipflake), pulled into the paint job by its @include "
               "line. Only works with artwork (airbrush) skins.")
 
-    icon = _picture(spec.icon_png, skin, ICON_SIZE, spec, "paint shop icon", r.notes)
+    icon = _picture(spec.icon_png, skin, ICON_SIZE, spec, "paint shop icon", r.notes, painted)
     r.add(icon_dds, dds_bytes(icon, mipmaps=False),
           f"The {ICON_SIZE[0]} x {ICON_SIZE[1]} picture shown in the paint shop list.")
     r.add(f"/material/ui/accessory/{spec.id}.tobj", tobj_bytes(icon_dds, "icon"),

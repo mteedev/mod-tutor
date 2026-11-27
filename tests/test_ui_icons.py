@@ -1,0 +1,132 @@
+"""Stage 5, Icons: own pictures or automatic ones, with drag and zoom. Headless."""
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6")
+
+from PIL import Image
+from PySide6.QtCore import QSettings
+from PySide6.QtWidgets import QApplication
+
+from modtutor.core.paintjob import build_paintjob
+from modtutor.ui.app import MainWindow
+from modtutor.ui.stages import IconsStage, Project
+from modtutor.ui.theme import apply_theme
+from modtutor.ui.tips import TIPS
+
+
+@pytest.fixture(scope="module")
+def app():
+    a = QApplication.instance() or QApplication([])
+    apply_theme(a, "light", save=False)
+    return a
+
+
+@pytest.fixture(autouse=True)
+def private_settings(tmp_path):
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path / "settings"))
+    yield
+
+
+@pytest.fixture
+def skin(tmp_path):
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    img.paste((255, 0, 0, 255), (0, 0, 256, 128))           # red top, see-through bottom
+    path = tmp_path / "skin.png"
+    img.save(path)
+    return str(path)
+
+
+@pytest.fixture
+def stage(app, skin):
+    p = Project()
+    s = p.spec
+    s.truck, s.cabins = "example.hauler", ["a.example.hauler.cabin"]
+    s.id, s.name, s.skin_png, s.base_color = "test", "Test", skin, (0.0, 0.0, 1.0)
+    st = IconsStage(p)
+    st.shown()
+    return st
+
+
+def shown(stage, key):
+    return next(item for k, _n, item in stage.flow.nodes if k == key).isVisible()
+
+
+def test_teaching_text_for_every_node():
+    for key in IconsStage.markers:
+        assert TIPS[key]["booster"] and TIPS[key]["flyout"]
+    assert TIPS["own_shop"]["why"] and TIPS["own_mm"]["why"]
+
+
+def test_automatic_by_default(stage):
+    assert not shown(stage, "shop_file") and not shown(stage, "mm_file")
+    assert not stage.preview.pixmap().isNull() and not stage.shop_preview.pixmap().isNull()
+    assert stage.check() == ""
+
+
+def test_live_file_shows_the_mat_link(stage):
+    text = stage.live.text.toPlainText()
+    assert 'icon: "test"' in text and 'texture : "test.tobj"' in text
+
+
+def test_drag_and_zoom_change_the_view(stage):
+    before = stage.project.spec.picture_view
+    stage.preview.zoom_by(4)
+    assert stage.project.spec.picture_view.zoom > before.zoom
+    stage.preview.drag_by(0, 60)                         # drag down: see higher up the skin
+    assert stage.project.spec.picture_view.cy < 0.5
+    stage.reset_view()
+    assert stage.project.spec.picture_view.zoom == 1 and stage.project.spec.picture_view.cy == 0.5
+
+
+def test_own_icon_needs_a_file(stage, tmp_path):
+    stage.own_box["shop"].setChecked(True)
+    assert shown(stage, "shop_file")
+    assert "Choose your paint shop icon" in stage.check()
+    pic = tmp_path / "icon.png"
+    Image.new("RGB", (512, 128), (0, 200, 0)).save(pic)
+    stage.set_file("shop", str(pic))
+    assert stage.project.spec.icon_png == str(pic)
+    assert "512 x 128" in stage.file_info["shop"].text() and "trimming" not in stage.file_info["shop"].text()
+    assert stage.check() == ""
+    stage.own_box["shop"].setChecked(False)
+    assert stage.project.spec.icon_png is None and not shown(stage, "shop_file")
+
+
+def test_bad_file_is_explained(stage, tmp_path):
+    stage.own_box["mm"].setChecked(True)
+    bad = tmp_path / "nope.png"
+    bad.write_text("not a picture")
+    stage.set_file("mm", str(bad))
+    assert "isn't a picture" in stage.flow.node("mm_file").error.text()
+    assert stage.project.spec.mod_icon is None
+
+
+def test_both_own_disables_dragging(stage, tmp_path):
+    for slot, size in (("shop", (256, 64)), ("mm", (276, 162))):
+        pic = tmp_path / f"{slot}.png"
+        Image.new("RGB", size, (9, 9, 9)).save(pic)
+        stage.own_box[slot].setChecked(True)
+        stage.set_file(slot, str(pic))
+    assert not stage.preview.draggable
+    assert "nothing to drag" in stage.flow.node("pictures").rule.text()
+
+
+def test_builder_uses_the_chosen_view(stage, tmp_path):
+    spec = stage.project.spec
+    stage.preview.zoom_by(10)
+    stage.preview.drag_by(0, 400)                        # all the way to the red top
+    r = build_paintjob(spec)
+    jpg = next(f for f in r.files if f.path == "/mod_icon.jpg")
+    from io import BytesIO
+    img = Image.open(BytesIO(jpg.data)).convert("RGB")
+    red, green, blue = img.getpixel((138, 81))
+    assert red > 200 and blue < 60
+
+
+def test_window_has_the_icons_stage(app):
+    win = MainWindow(app, profiles_root=None, bundled_root=None)
+    assert isinstance(win.stages[4], IconsStage)

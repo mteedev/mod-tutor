@@ -384,16 +384,22 @@ class FlowView(QGraphicsView):
             if not item.isVisible():
                 continue
             exit_y = mid
+            exit_x = None
             if isinstance(node, ChoiceDiamond):
                 item.setPos(x, mid - ChoiceDiamond.SIZE / 2)
                 left, right = x, x + node.width()
                 local = node.exit_y()
                 exit_y = None if local is None else mid - ChoiceDiamond.SIZE / 2 + local
             elif isinstance(node, Diamond):
-                item.setPos(x, mid - Diamond.SIZE / 2)
-                left, right, width = x, x + Diamond.SIZE, Diamond.SIZE
+                # The notes under a diamond are wider than the diamond: keep room for them,
+                # so two diamonds side by side don't print over each other.
                 notes_w = node.notes.size().width()
+                pad = max(0.0, (notes_w - Diamond.SIZE) / 2)
+                item.setPos(x + pad, mid - Diamond.SIZE / 2)
+                left, right = x + pad, x + pad + Diamond.SIZE
                 node.notes.setPos(Diamond.SIZE / 2 - notes_w / 2, Diamond.SIZE + 8)
+                exit_x = right
+                right = x + 2 * pad + Diamond.SIZE
             else:
                 node.fit_height()
                 item.resize(node.size())
@@ -404,7 +410,7 @@ class FlowView(QGraphicsView):
                 self.scene().addItem(arrow)
                 self.arrows.append(arrow)
             # A choice with no road picked yet has no way out, so nothing gets an arrow from it.
-            prev_right = right if exit_y is not None else None
+            prev_right = (exit_x if exit_x is not None else right) if exit_y is not None else None
             prev_y = exit_y if exit_y is not None else mid
             x = right + GAP
         self.scene().setSceneRect(self.scene().itemsBoundingRect().adjusted(-16, -16, 16, 16))

@@ -115,4 +115,41 @@ TIPS.update({
                   "color.<br><br>Where the stripes land is up to your layout on the "
                   "template.",
     },
+    "own_shop": {
+        "booster": "The shop icon sits in the paint shop list, 256 x 64. The game prints "
+                   "the paint job's name above it, so text on the icon is up to you.",
+        "flyout": "<b>Made your own?</b> Tick it and choose the file. Exactly 256 x 64 is "
+                  "best; other sizes get fitted.<br><br><b>No icon?</b> Mod Tutor makes one "
+                  "from your skin. Without any icon the shop shows a blank tile.",
+        "why": "Already made a 256 x 64 icon? Use it. If not, Mod Tutor makes one.",
+    },
+    "own_mm": {
+        "booster": "The Mod Manager picture is 276 x 162. The game prints the mod's name "
+                   "and author under it.",
+        "flyout": "<b>Made your own?</b> Tick it and choose the file. Exactly 276 x 162 is "
+                  "best; other sizes get fitted.<br><br>It's saved in the mod as "
+                  "<code>mod_icon.jpg</code>, and the manifest's <code>icon:</code> line "
+                  "points to it.",
+        "why": "Already made a 276 x 162 picture? Use it. If not, Mod Tutor makes one.",
+    },
+    "shop_file": {
+        "booster": "Behind the scenes: your icon becomes a .dds picture, a tiny .tobj pointer "
+                   "and a .mat file that links them to the paint job's icon line.",
+        "flyout": "PNG or JPG. A different shape gets trimmed at the edges to fit, so "
+                  "keep the important part in the middle.",
+    },
+    "mm_file": {
+        "booster": "The Mod Manager picture is a plain JPG at the top of the mod, next to "
+                   "the manifest. No pointers needed.",
+        "flyout": "PNG or JPG. A different shape gets trimmed at the edges to fit, so "
+                  "keep the important part in the middle.",
+    },
+    "pictures": {
+        "booster": "One design makes both pictures: the same part of your skin, cut to each "
+                   "shape. A color mask shows your picked colors, never raw red, green and blue.",
+        "flyout": "<b>Drag</b> the big picture to choose what shows.<br>"
+                  "<b>Scroll</b> to zoom in or out.<br><br>"
+                  "If a picture comes out all one color (white on white), Mod Tutor shades "
+                  "the edges so it still reads as a tile.",
+    },
 })

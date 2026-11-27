@@ -13,8 +13,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPixmap
+from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QImage, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog,
                                QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QRadioButton,
@@ -22,9 +22,11 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDial
 
 from modtutor.core.library import (brand_of, cabin_label, mod_label, profile_label,
                                    remember_mod, remembered_mods, stock_profiles)
-from modtutor.core.paintjob import (BuildError, ColorMask, ID_RULES, Metallic, NAME_RULES,
-                                    PaintJobSpec, SCS_METALLIC_PRESET, check_id, load_skin,
-                                    paint_job_text, sui_text)
+from modtutor.core.paintjob import (BuildError, ColorMask, ICON_SIZE, ID_RULES, Metallic,
+                                    MOD_ICON_SIZE, NAME_RULES, PaintJobSpec,
+                                    SCS_METALLIC_PRESET, _fit, check_id, load_skin,
+                                    paint_job_text, sui_text, ui_mat_text)
+from modtutor.core.pictures import PictureView, auto_picture, crop_box, painted_skin
 from modtutor.core.scan import GAMES, scan_source
 from modtutor.core.sources import LockedArchive, UnsupportedSource
 from modtutor.ui.flow import Bubble, ChoiceDiamond, Diamond, FlowView
@@ -727,6 +729,264 @@ class PaintStage(Stage):
     def check(self) -> str:
         if not getattr(self.project, "finish", ""):
             return "Pick a finish. Plain is fine: lots of skinners go flat."
+        return ""
+
+
+# --------------------------------------------------------------------------
+# Stage 5: Icons
+# --------------------------------------------------------------------------
+
+def to_pixmap(img) -> QPixmap:
+    rgba = img.convert("RGBA")
+    qimg = QImage(rgba.tobytes("raw", "RGBA"), rgba.size[0], rgba.size[1],
+                  QImage.Format_RGBA8888)
+    return QPixmap.fromImage(qimg.copy())
+
+
+class PicturePreview(QLabel):
+    """The Mod Manager picture, shown larger. Drag to move what shows, scroll to zoom."""
+    moved = Signal()
+    SCALE = 1.25
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.view = PictureView()
+        self.skin_size = 1024
+        self.draggable = True
+        self._last = None
+        w, h = MOD_ICON_SIZE
+        self.setFixedSize(int(w * self.SCALE), int(h * self.SCALE))
+        self.setAlignment(Qt.AlignCenter)
+        self.setObjectName("picturePreview")
+        self.setCursor(Qt.OpenHandCursor)
+        self.setAccessibleName("Mod Manager picture preview")
+
+    def _span(self) -> tuple:
+        """How much of the skin (0..1) the picture covers, across and down."""
+        l, t, r, b = crop_box(self.skin_size, MOD_ICON_SIZE, self.view)
+        return (r - l) / self.skin_size, (b - t) / self.skin_size
+
+    def drag_by(self, dx: float, dy: float) -> None:
+        """Move the view as if the picture were dragged dx, dy screen pixels."""
+        if not self.draggable:
+            return
+        sx, sy = self._span()
+        v = self.view
+        self.view = PictureView(v.cx - dx / self.width() * sx,
+                                v.cy - dy / self.height() * sy, v.zoom).clamped()
+        self.moved.emit()
+
+    def zoom_by(self, steps: float) -> None:
+        if not self.draggable:
+            return
+        v = self.view
+        self.view = PictureView(v.cx, v.cy, v.zoom * (1.15 ** steps)).clamped()
+        self.moved.emit()
+
+    def mousePressEvent(self, event):
+        self._last = event.position()
+        self.setCursor(Qt.ClosedHandCursor)
+
+    def mouseMoveEvent(self, event):
+        if self._last is not None:
+            pos = event.position()
+            self.drag_by(pos.x() - self._last.x(), pos.y() - self._last.y())
+            self._last = pos
+
+    def mouseReleaseEvent(self, event):
+        self._last = None
+        self.setCursor(Qt.OpenHandCursor)
+
+    def wheelEvent(self, event):
+        self.zoom_by(event.angleDelta().y() / 120)
+
+
+class IconsStage(Stage):
+    title = "Icons"
+    markers = {"own_shop": "\ticon:", "shop_file": "texture :", "own_mm": "",
+               "mm_file": "", "pictures": "\ticon:"}
+    SLOTS = {"shop": ("icon_png", ICON_SIZE, "paint shop icon"),
+             "mm": ("mod_icon", MOD_ICON_SIZE, "Mod Manager picture")}
+
+    def build(self) -> None:
+        spec = self.project.spec
+        spec.picture_view = spec.picture_view or PictureView()
+        self._painted, self._painted_key = None, None
+        self.own_box, self.file_btn, self.file_info = {}, {}, {}
+        for slot, question, title in (("shop", "Own shop icon?", "Your shop icon"),
+                                      ("mm", "Own Mod Manager picture?", "Your Mod Manager picture")):
+            field, size, label = self.SLOTS[slot]
+            box = QCheckBox("Yes, I made one")
+            box.setChecked(bool(getattr(spec, field)))
+            box.toggled.connect(lambda on, sl=slot: self.own_changed(sl, on))
+            self.own_box[slot] = box
+            holder = QWidget()
+            hl = QVBoxLayout(holder)
+            hl.setContentsMargins(0, 0, 0, 0)
+            btn = QPushButton("Choose PNG or JPG…")
+            btn.clicked.connect(lambda _=False, sl=slot: self.pick_file(sl))
+            info = QLabel(getattr(spec, field) or "None chosen yet.")
+            info.setWordWrap(True)
+            hl.addWidget(btn)
+            hl.addWidget(info)
+            self.file_btn[slot], self.file_info[slot] = btn, info
+            self.flow.add(Diamond(f"own_{slot}", question, box, TIPS[f"own_{slot}"]["why"],
+                                  TIPS[f"own_{slot}"]["flyout"]))
+            self.flow.add(Bubble(f"{slot}_file", title, holder,
+                                 f"Best at exactly {size[0]} x {size[1]}.",
+                                 TIPS[f"{slot}_file"]["flyout"], width=240))
+
+        pics = QWidget()
+        pl = QVBoxLayout(pics)
+        pl.setContentsMargins(0, 0, 0, 0)
+        self.preview = PicturePreview()
+        self.preview.view = spec.picture_view
+        self.preview.moved.connect(self.view_moved)
+        self.shop_preview = QLabel()
+        self.shop_preview.setFixedSize(*ICON_SIZE)
+        self.shop_preview.setObjectName("picturePreview")
+        self.reset_btn = QPushButton("Back to the middle")
+        self.reset_btn.clicked.connect(self.reset_view)
+        pl.addWidget(QLabel(f"Mod Manager ({MOD_ICON_SIZE[0]} x {MOD_ICON_SIZE[1]}, shown larger)"))
+        pl.addWidget(self.preview)
+        pl.addWidget(QLabel(f"Paint shop ({ICON_SIZE[0]} x {ICON_SIZE[1]}, actual size)"))
+        pl.addWidget(self.shop_preview)
+        pl.addWidget(self.reset_btn, 0, Qt.AlignLeft)
+        self.flow.add(Bubble("pictures", "Your pictures", pics, "",
+                             TIPS["pictures"]["flyout"], width=450))
+        for slot in self.SLOTS:
+            self.flow.set_shown(f"{slot}_file", self.own_box[slot].isChecked())
+
+    # --- own pictures ---------------------------------------------------------
+    def own_changed(self, slot: str, on: bool) -> None:
+        field = self.SLOTS[slot][0]
+        if not on:
+            setattr(self.project.spec, field, None)
+            self.file_info[slot].setText("None chosen yet.")
+            self.flow.node(f"{slot}_file").set_error("")
+        self.flow.set_shown(f"{slot}_file", on)
+        self.on_focus(f"own_{slot}")
+        self.refresh()
+
+    def pick_file(self, slot: str) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Choose your picture", "",
+                                              "Pictures (*.png *.jpg *.jpeg)")
+        if path:
+            self.set_file(slot, path)
+
+    def set_file(self, slot: str, path: str) -> None:
+        from PIL import Image
+        field, size, label = self.SLOTS[slot]
+        node = self.flow.node(f"{slot}_file")
+        try:
+            with Image.open(path) as img:
+                got = img.size
+        except OSError:
+            setattr(self.project.spec, field, None)
+            self.file_info[slot].setText("None chosen yet.")
+            node.set_error("That file isn't a picture Mod Tutor can open.")
+        else:
+            setattr(self.project.spec, field, path)
+            name = path.replace("\\", "/").rsplit("/", 1)[-1]
+            if got == size:
+                note = "Exact size."
+            else:
+                note = (f"It's {got[0]} x {got[1]}; Mod Tutor will fit it to {size[0]} x {size[1]}"
+                        + (", trimming the edges to match the shape." if
+                           abs(got[0] / got[1] - size[0] / size[1]) > 0.02 else "."))
+            self.file_info[slot].setText(f"{name}\n{note}")
+            node.set_error("")
+        self.on_focus(f"{slot}_file")
+        self.refresh()
+
+    # --- automatic pictures -----------------------------------------------------
+    def view_moved(self) -> None:
+        self.project.spec.picture_view = self.preview.view
+        self.render()
+
+    def reset_view(self) -> None:
+        self.preview.view = PictureView()
+        self.view_moved()
+
+    def painted(self):
+        """The skin as the game paints it, cached until the skin or colors change."""
+        spec = self.project.spec
+        if not spec.skin_png:
+            return None
+        mask = spec.mask or ColorMask()
+        key = (spec.skin_png, spec.mode, spec.base_color, mask.red, mask.green, mask.blue)
+        if key != self._painted_key:
+            from PIL import Image
+            try:
+                with Image.open(spec.skin_png) as img:
+                    self._painted = painted_skin(img, spec)
+            except OSError:
+                self._painted = None
+            self._painted_key = key
+        return self._painted
+
+    def picture(self, slot: str):
+        from PIL import Image
+        spec = self.project.spec
+        field, size, _label = self.SLOTS[slot]
+        own = getattr(spec, field)
+        if own:
+            try:
+                with Image.open(own) as img:
+                    bg = tuple(int(v * 255) for v in spec.base_color) + (255,)
+                    return _fit(img, size, bg)
+            except OSError:
+                return None
+        painted = self.painted()
+        if painted is None:
+            return None
+        return auto_picture(None, spec, size, spec.picture_view, painted)
+
+    def render(self) -> None:
+        if not hasattr(self, "preview"):
+            return
+        spec = self.project.spec
+        both_own = bool(spec.icon_png and spec.mod_icon)
+        self.preview.draggable = not spec.mod_icon
+        self.preview.setCursor(Qt.ArrowCursor if spec.mod_icon else Qt.OpenHandCursor)
+        self.reset_btn.setEnabled(not both_own)
+        node = self.flow.node("pictures")
+        if both_own:
+            node.rule.setText("Both are your own pictures, so there's nothing to drag.")
+        else:
+            node.rule.setText("Drag to choose what shows. Scroll to zoom. The automatic "
+                              "pictures paint your skin the way the game will.")
+        node.rule.show()
+        for slot, label in (("mm", self.preview), ("shop", self.shop_preview)):
+            pic = self.picture(slot)
+            if pic is None:
+                label.setPixmap(QPixmap())
+                label.setText("Choose a skin first (stage 2).")
+            else:
+                pix = to_pixmap(pic)
+                if label is self.preview:
+                    pix = pix.scaled(label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                label.setPixmap(pix)
+
+    def shown(self) -> None:
+        self.render()
+        super().shown()
+
+    def refresh(self) -> None:
+        super().refresh()
+        spec = self.project.preview_spec()
+        text = self.project.live_text()
+        text += (f"\n// ---- /material/ui/accessory/{spec.id}.mat "
+                 f"(links icon: \"{spec.id}\" to the picture) ----\n{ui_mat_text(spec.id)}")
+        self.live.show_file(self.project.paint_job_path(), text, self.markers.get(self.current, ""))
+        self.render()
+
+    def check(self) -> str:
+        spec = self.project.spec
+        for slot in self.SLOTS:
+            field, _size, label = self.SLOTS[slot]
+            if self.own_box[slot].isChecked() and not getattr(spec, field):
+                return f"Choose your {label}, or untick \"Yes, I made one\"."
         return ""
 
 
