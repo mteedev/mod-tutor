@@ -22,6 +22,7 @@
    "unit": "shape2.iveco.stralis.doorhndl"
   }
  ],
+ "brand_name": "Iveco",
  "cabins": [
   {
    "display_name": "Active Space Super",
@@ -40,8 +41,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_iveco@@",
+  "@@series_iveco_stralis@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:00+00:00",
+ "scanned": "2026-11-27T03:53:29+00:00",
+ "series_name": "Stralis",
  "stock": true,
  "truck": "iveco.stralis"
 }

@@ -127,6 +127,7 @@
    "unit": "std_pnt_f_a.kenworth.t680_2022.bumper"
   }
  ],
+ "brand_name": "Kenworth",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -145,8 +146,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_kenworth@@",
+  "@@series_kenworth_t680_2022@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:35+00:00",
+ "scanned": "2026-11-27T03:53:14+00:00",
+ "series_name": "T680",
  "stock": true,
  "truck": "kenworth.t680_2022"
 }

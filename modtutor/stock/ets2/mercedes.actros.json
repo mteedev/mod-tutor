@@ -99,6 +99,7 @@
    "unit": "stock_6x2_4.mercedes.actros.sideskirt"
   }
  ],
+ "brand_name": "Mercedes-Benz",
  "cabins": [
   {
    "display_name": "High Roof Sleeper",
@@ -117,8 +118,15 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_mercedes@@",
+  "@@series_mercedes_actros@@",
+  "",
+  "@@brand_mercedes_short@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:00+00:00",
+ "scanned": "2026-11-27T03:53:30+00:00",
+ "series_name": "Actros",
  "stock": true,
  "truck": "mercedes.actros"
 }

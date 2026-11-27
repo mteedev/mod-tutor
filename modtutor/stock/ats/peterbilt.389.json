@@ -29,6 +29,7 @@
    "unit": "shape03.peterbilt.389.mirror"
   }
  ],
+ "brand_name": "Peterbilt",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -47,8 +48,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_peterbilt@@",
+  "@@series_peterbilt_389@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:41+00:00",
+ "scanned": "2026-11-27T03:53:19+00:00",
+ "series_name": "389",
  "stock": true,
  "truck": "peterbilt.389"
 }

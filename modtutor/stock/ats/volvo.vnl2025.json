@@ -85,6 +85,7 @@
    "unit": "std_pnt_dc.volvo.vnl2025.sideskirt"
   }
  ],
+ "brand_name": "Volvo",
  "cabins": [
   {
    "display_name": "440",
@@ -108,8 +109,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_volvo@@",
+  "@@series_volvo_vnl2025@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:49+00:00",
+ "scanned": "2026-11-27T03:53:25+00:00",
+ "series_name": "VNL",
  "stock": true,
  "truck": "volvo.vnl2025"
 }

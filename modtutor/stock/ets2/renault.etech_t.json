@@ -64,6 +64,7 @@
    "unit": "semi.renault.etech_t.f_fender_chs"
   }
  ],
+ "brand_name": "Renault",
  "cabins": [
   {
    "display_name": "Sleeper",
@@ -72,8 +73,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_renault@@",
+  "@@series_renault_etech_t@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:06+00:00",
+ "scanned": "2026-11-27T03:53:34+00:00",
+ "series_name": "E-Tech T",
  "stock": true,
  "truck": "renault.etech_t"
 }

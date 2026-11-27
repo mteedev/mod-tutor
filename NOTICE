@@ -11,6 +11,29 @@ FOR A PARTICULAR PURPOSE.
 
 Third-party code
 ----------------
-modtutor/core/sources/hashfs1.py and modtutor/core/sources/hashfs2.py are
-ported from TruckLib.HashFs by sk-zk (https://github.com/sk-zk/TruckLib.HashFs),
-licensed under the GNU General Public License, version 2.
+modtutor/core/sources/cityhash.py implements CityHash64 following Google's
+CityHash reference (version 1.0.x). Copyright (c) 2011 Google, Inc.
+Licensed under the MIT licence:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  THE SOFTWARE.
+
+The HashFS readers (hashfs1.py, hashfs2.py) are a clean-room implementation
+written from docs/clean-room/hashfs-spec.md, without reference to any other
+HashFS reader's source code. See docs/clean-room/ for the spec and the
+implementer's notes.

@@ -169,6 +169,7 @@
    "unit": "pnt_log_sb.westernstar.49x.bumper"
   }
  ],
+ "brand_name": "Western Star",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -202,8 +203,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_westernstar@@",
+  "@@series_westernstar_49x@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:51+00:00",
+ "scanned": "2026-11-27T03:53:27+00:00",
+ "series_name": "49X",
  "stock": true,
  "truck": "westernstar.49x"
 }

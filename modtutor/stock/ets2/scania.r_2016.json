@@ -407,6 +407,7 @@
    "unit": "stock_p_s2.scania.r_2016.f_fender"
   }
  ],
+ "brand_name": "Scania",
  "cabins": [
   {
    "display_name": "High Roof",
@@ -425,8 +426,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_scania@@",
+  "@@series_scania_r_2016@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:01+00:00",
+ "scanned": "2026-11-27T03:53:31+00:00",
+ "series_name": "R",
  "stock": true,
  "truck": "scania.r_2016"
 }

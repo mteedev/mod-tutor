@@ -8,6 +8,7 @@
    "unit": "aero_pnt.peterbilt.579.mudflaps"
   }
  ],
+ "brand_name": "Peterbilt",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -26,8 +27,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_peterbilt@@",
+  "@@series_peterbilt_579@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:42+00:00",
+ "scanned": "2026-11-27T03:53:19+00:00",
+ "series_name": "579",
  "stock": true,
  "truck": "peterbilt.579"
 }

@@ -127,6 +127,7 @@
    "unit": "shr_pn_s13.intnational.lt.sideskirt"
   }
  ],
+ "brand_name": "International",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -145,8 +146,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_intnational@@",
+  "@@series_international_lt@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:34+00:00",
+ "scanned": "2026-11-27T03:53:13+00:00",
+ "series_name": "LT",
  "stock": true,
  "truck": "intnational.lt"
 }

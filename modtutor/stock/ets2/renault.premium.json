@@ -15,6 +15,7 @@
    "unit": "stock1.renault.premium.mirror"
   }
  ],
+ "brand_name": "Renault",
  "cabins": [
   {
    "display_name": "High Roof",
@@ -28,8 +29,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_renault@@",
+  "@@series_renault_premium@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:01+00:00",
+ "scanned": "2026-11-27T03:53:30+00:00",
+ "series_name": "Premium",
  "stock": true,
  "truck": "renault.premium"
 }

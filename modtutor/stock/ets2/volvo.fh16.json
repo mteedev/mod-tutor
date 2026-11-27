@@ -50,6 +50,7 @@
    "unit": "stock2.volvo.fh16.f_bumper"
   }
  ],
+ "brand_name": "Volvo",
  "cabins": [
   {
    "display_name": "Sleeper",
@@ -68,8 +69,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_volvo@@",
+  "@@series_volvo_fh16@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:02+00:00",
+ "scanned": "2026-11-27T03:53:32+00:00",
+ "series_name": "FH3",
  "stock": true,
  "truck": "volvo.fh16"
 }

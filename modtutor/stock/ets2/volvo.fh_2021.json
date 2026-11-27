@@ -71,6 +71,7 @@
    "unit": "stock_h2.volvo.fh_2021.r_deflector"
   }
  ],
+ "brand_name": "Volvo",
  "cabins": [
   {
    "display_name": "Sleeper",
@@ -94,8 +95,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_volvo@@",
+  "@@series_volvo_fh_2021@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:06+00:00",
+ "scanned": "2026-11-27T03:53:35+00:00",
+ "series_name": "FH5",
  "stock": true,
  "truck": "volvo.fh_2021"
 }

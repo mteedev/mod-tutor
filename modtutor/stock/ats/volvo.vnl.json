@@ -36,6 +36,7 @@
    "unit": "shape12.volvo.vnl.mudguard"
   }
  ],
+ "brand_name": "Volvo",
  "cabins": [
   {
    "display_name": "300",
@@ -54,8 +55,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_volvo@@",
+  "@@series_volvo_vnl@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:49+00:00",
+ "scanned": "2026-11-27T03:53:26+00:00",
+ "series_name": "VNL 2014",
  "stock": true,
  "truck": "volvo.vnl"
 }

@@ -50,6 +50,7 @@
    "unit": "s70_pnt_std.mack.pinnacle.sunshield"
   }
  ],
+ "brand_name": "Mack",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -68,8 +69,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_mack@@",
+  "@@series_mack_pinnacle@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:38+00:00",
+ "scanned": "2026-11-27T03:53:17+00:00",
+ "series_name": "Pinnacle",
  "stock": true,
  "truck": "mack.pinnacle"
 }

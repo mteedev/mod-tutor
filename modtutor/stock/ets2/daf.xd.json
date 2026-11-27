@@ -134,6 +134,7 @@
    "unit": "slh_long.daf.xd.r_deflector"
   }
  ],
+ "brand_name": "DAF",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -152,8 +153,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_daf@@",
+  "@@series_daf_xd@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:04+00:00",
+ "scanned": "2026-11-27T03:53:33+00:00",
+ "series_name": "XD",
  "stock": true,
  "truck": "daf.xd"
 }

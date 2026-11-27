@@ -71,6 +71,7 @@
    "unit": "shr160_pt.freightliner.cascadia2024.sideskirt"
   }
  ],
+ "brand_name": "Freightliner",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -94,8 +95,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_freightliner@@",
+  "@@series_freightliner_cascadia2024@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:30+00:00",
+ "scanned": "2026-11-27T03:53:10+00:00",
+ "series_name": "Cascadia",
  "stock": true,
  "truck": "freightliner.cascadia2024"
 }

@@ -99,6 +99,7 @@
    "unit": "shr_pt.westernstar.57x.sideskirt"
   }
  ],
+ "brand_name": "Western Star",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -112,8 +113,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_westernstar@@",
+  "@@series_westernstar_57x@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:52+00:00",
+ "scanned": "2026-11-27T03:53:28+00:00",
+ "series_name": "57X",
  "stock": true,
  "truck": "westernstar.57x"
 }

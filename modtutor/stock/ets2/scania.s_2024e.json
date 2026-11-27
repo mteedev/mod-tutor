@@ -43,6 +43,7 @@
    "unit": "stock_p.scania.s_2024e.r_bumper"
   }
  ],
+ "brand_name": "Scania",
  "cabins": [
   {
    "display_name": "High Roof",
@@ -51,8 +52,13 @@
   }
  ],
  "game": "ets2",
+ "info": [
+  "@@brand_scania@@",
+  "@@series_scania_s_2024e@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-27T02:06:06+00:00",
+ "scanned": "2026-11-27T03:53:35+00:00",
+ "series_name": "S BEV",
  "stock": true,
  "truck": "scania.s_2024e"
 }

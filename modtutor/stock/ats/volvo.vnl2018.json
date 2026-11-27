@@ -183,6 +183,7 @@
    "unit": "wing_pnt_860.volvo.vnl2018.cabdefl"
   }
  ],
+ "brand_name": "Volvo",
  "cabins": [
   {
    "display_name": "300",
@@ -201,8 +202,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_volvo@@",
+  "@@series_volvo_vnl2018@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:48+00:00",
+ "scanned": "2026-11-27T03:53:25+00:00",
+ "series_name": "VNL 2018",
  "stock": true,
  "truck": "volvo.vnl2018"
 }

@@ -36,6 +36,7 @@
    "unit": "pn_shr.intnational.9900i.sideflares"
   }
  ],
+ "brand_name": "International",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -54,8 +55,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_intnational@@",
+  "@@series_international_9900i@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:33+00:00",
+ "scanned": "2026-11-27T03:53:12+00:00",
+ "series_name": "9900i",
  "stock": true,
  "truck": "intnational.9900i"
 }

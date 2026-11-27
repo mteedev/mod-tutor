@@ -365,6 +365,7 @@
    "unit": "shr93d_ps.mack.anthem.sideskirt"
   }
  ],
+ "brand_name": "Mack",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -383,8 +384,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_mack@@",
+  "@@series_mack_anthem@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:37+00:00",
+ "scanned": "2026-11-27T03:53:16+00:00",
+ "series_name": "Anthem",
  "stock": true,
  "truck": "mack.anthem"
 }

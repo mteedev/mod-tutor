@@ -30,10 +30,11 @@ Free and open source under the GNU General Public License, version 2. See
 
 ## Credits
 
-The HashFS readers (`modtutor/core/sources/hashfs1.py`, `hashfs2.py`) are
-ported from sk-zk's [TruckLib.HashFs](https://github.com/sk-zk/TruckLib.HashFs)
-(GPL-2.0). By design they never bypass a mod's lock: no relocated entry
-tables, no substituted salts, no decryption.
+The HashFS readers (`modtutor/core/sources/hashfs1.py`, `hashfs2.py`) are a
+clean-room implementation written from the facts-only format spec in
+`docs/clean-room/`. CityHash64 follows Google's CityHash 1.0.x reference (MIT).
+By design the readers never bypass a mod's lock: no relocated entry tables,
+no substituted salts, no decryption.
 
 ## Probing an archive
 

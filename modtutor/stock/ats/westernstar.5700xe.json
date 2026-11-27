@@ -8,6 +8,7 @@
    "unit": "aero_pnt.westernstar.5700xe.mudflaps"
   }
  ],
+ "brand_name": "Western Star",
  "cabins": [
   {
    "display_name": "Day Cab",
@@ -26,8 +27,13 @@
   }
  ],
  "game": "ats",
+ "info": [
+  "@@brand_westernstar@@",
+  "@@series_westernstar_5700xe@@"
+ ],
  "profile_version": 1,
- "scanned": "2026-11-26T18:06:52+00:00",
+ "scanned": "2026-11-27T03:53:28+00:00",
+ "series_name": "5700XE",
  "stock": true,
  "truck": "westernstar.5700xe"
 }
