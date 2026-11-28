@@ -10,6 +10,14 @@ from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
 THEMES = ("system", "light", "dark")
+# What each choice does, in plain words. The Settings menu shows these as tooltips
+# and tools/export_docs.py prints them, so the app and the docs say the same thing.
+THEME_HELP = {
+    "system": "Follows your desktop's light or dark setting, and switches by itself when "
+              "the desktop does.",
+    "light": "Mod Tutor's own light colors, the same on Linux and Windows.",
+    "dark": "Mod Tutor's own dark colors, the same on Linux and Windows.",
+}
 ERROR_COLOR = "#d23c3c"
 ARROW_COLOR = "#8a8984"      # readable on light and dark backgrounds
 
@@ -56,6 +64,12 @@ def build_style(dark: bool) -> str:
 def settings() -> QSettings:
     """Mod Tutor's settings file (an .ini on every platform, so tests can redirect it)."""
     return QSettings(QSettings.IniFormat, QSettings.UserScope, "Nerdy Pappy", "Mod Tutor")
+
+
+def settings_file_hint() -> dict:
+    """Where settings() keeps its .ini, as people would type it on each system."""
+    return {"linux": "~/.config/Nerdy Pappy/Mod Tutor.ini",
+            "windows": "%APPDATA%\\Nerdy Pappy\\Mod Tutor.ini"}
 
 
 def saved_theme() -> str:

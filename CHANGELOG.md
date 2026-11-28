@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Settings → Theme: each choice now has a tooltip saying what it does.
+- Help → Open my Mod Tutor folder: the tooltip no longer says settings live there (they're in their own .ini file).
+- Docs export: a new Settings section read from the real menu; tick boxes are described as tick boxes with how they start; buttons in each bubble are listed; the settings file is in "Where things live".
+
 ## 1.0.0
 
 The first public release: Paint Jobs, Community Edition.

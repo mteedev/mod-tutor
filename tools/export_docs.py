@@ -46,7 +46,63 @@ def quote(text: str) -> str:
     return "\n".join("> " + line if line else ">" for line in md(text).splitlines())
 
 
+def clean(label: str) -> str:
+    """A widget label without its keyboard-shortcut ampersand."""
+    return label.replace("&&", "\0").replace("&", "").replace("\0", "&")
+
+
+def choice_lines(choice) -> list:
+    """How a decision is answered, and what it starts on. A tick box is described as a
+    tick box, so its label can't be mistaken for the answer."""
+    from PySide6.QtWidgets import QAbstractButton, QCheckBox, QRadioButton
+    if isinstance(choice, QAbstractButton):
+        widgets = [choice]
+    else:
+        widgets = [w for w in choice.findChildren(QAbstractButton) if w.text()]
+    boxes = [w for w in widgets if isinstance(w, QCheckBox)]
+    radios = [w for w in widgets if isinstance(w, QRadioButton)]
+    out = []
+    for box in boxes:
+        state = "ticked" if box.isChecked() else "unticked"
+        out += [f"Tick box: **{clean(box.text())}** ({state} to start).", ""]
+    if radios:
+        roads = ", ".join(f"**{clean(r.text())}**" for r in radios)
+        start = [clean(r.text()) for r in radios if r.isChecked()]
+        tail = f" (starts on **{start[0]}**)" if start else " (nothing picked to start)"
+        out += [f"Choose one: {roads}{tail}.", ""]
+    return out
+
+
+def settings_section(menu) -> list:
+    """The Settings menu, read from the real menu bar, with each option's own tooltip.
+    Every option must have one: a new setting without a description fails the export."""
+    out = ["## Settings", "",
+           "The Settings menu holds Mod Tutor's own preferences. They're saved for you and "
+           "are the same in every project. A change shows right away; no restart.", ""]
+    for action in menu.actions():
+        if action.isSeparator():
+            continue
+        sub = action.menu()
+        name = clean(action.text())
+        if sub is not None:
+            options = [a for a in sub.actions() if not a.isSeparator()]
+            out += [f"### {name}", "",
+                    "Choose one: " + ", ".join(f"**{clean(a.text())}**" for a in options)
+                    + ".", ""]
+            for a in options:
+                if not a.toolTip() or a.toolTip() == a.text().replace("&", ""):
+                    raise SystemExit(f"Settings → {name} → {clean(a.text())} has no tooltip")
+                out.append(f"- **{clean(a.text())}**: {a.toolTip()}")
+            out.append("")
+        else:
+            if not action.toolTip() or action.toolTip() == action.text().replace("&", ""):
+                raise SystemExit(f"Settings → {name} has no tooltip")
+            out += [f"### {name}", "", action.toolTip(), ""]
+    return out
+
+
 def stage_section(number: int, title: str, stage, tips: dict) -> list:
+    from PySide6.QtWidgets import QPushButton
     from modtutor.ui.flow import Bubble, ChoiceDiamond, Diamond
     out = [f"## Stage {number}: {title}", ""]
     for key, node, _item in stage.flow.nodes:
@@ -56,18 +112,16 @@ def stage_section(number: int, title: str, stage, tips: dict) -> list:
             roads = ", ".join(f"**{b.text()}**" for b in node.buttons.values())
             out += [f"### Decision: {node.question}", "", f"Choose one: {roads}.", ""]
         elif isinstance(node, Diamond):
-            out += [f"### Decision: {node.question}", ""]
-            choice = node.choice
-            labels = [w.text() for w in choice.findChildren(type(choice))] if choice else []
-            if hasattr(choice, "text") and choice.text():
-                labels = [choice.text()]
-            if labels:
-                out += [f"Answer: {', '.join(f'**{x}**' for x in labels if x)}.", ""]
+            out += [f"### Decision: {node.question}", ""] + choice_lines(node.choice)
         elif isinstance(node, Bubble):
             out += [f"### {node.title.text()}", ""]
             rule = md(node.rule.text())
             if rule:
                 out += [f"On screen: {rule}", ""]
+            buttons = [b.text() for b in node.findChildren(QPushButton)
+                       if b.text().strip() and not b.text().startswith("#")]   # not color swatches
+            if buttons:
+                out += ["Buttons: " + ", ".join(f"**{clean(b)}**" for b in buttons) + ".", ""]
         else:
             continue
         if tip.get("why"):
@@ -82,12 +136,13 @@ def stage_section(number: int, title: str, stage, tips: dict) -> list:
 
 
 def build_markdown() -> str:
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QMenuBar
     from modtutor import __version__
     from modtutor.core import preflight
     from modtutor.core.paintjob import ID_RULES, NAME_RULES, SKIN_SIZES
     from modtutor.core.pictures import BUNDLED_FONTS
-    from modtutor.ui.app import STAGES
+    from modtutor.ui.app import STAGES, add_settings_menu
+    from modtutor.ui.theme import THEMES, settings_file_hint
     from modtutor.ui.buildstage import BuildStage
     from modtutor.ui.splash import ABOUT_HTML, DISCLAIMER, GUIDE_HTML, LONG_NAME, TAGLINE
     from modtutor.ui.stages import (IconsStage, NameItStage, PaintStage, Project, SkinStage,
@@ -151,6 +206,14 @@ def build_markdown() -> str:
                   f"Fixed on stage {check.stage + 1} ({STAGES[check.stage]}).", "",
                   "**Professor Brower's lesson:**", "", quote(check.lesson), ""]
 
+    bar = QMenuBar()
+    menu, _group = add_settings_menu(bar, lambda _theme: None)
+    lines += settings_section(menu)
+    hint = settings_file_hint()
+    lines += [f"The theme starts on **{THEMES[0].capitalize()}**. Settings are saved in "
+              f"`{hint['linux']}` (Linux) or `{hint['windows']}` (Windows). Deleting that "
+              "file puts every setting back to its default.", ""]
+
     lines += [
         "## Where things live",
         "",
@@ -160,8 +223,9 @@ def build_markdown() -> str:
         "(hidden folder: Ctrl+H in file dialogs) | `Documents\\American Truck Simulator\\mod` |",
         "| Game mod folder (ETS2) | `~/.local/share/Euro Truck Simulator 2/mod` | "
         "`Documents\\Euro Truck Simulator 2\\mod` |",
-        "| Mod Tutor's own folder (remembered mods, sticker shelf, settings) | "
+        "| Mod Tutor's own folder (remembered mods, sticker shelf) | "
         "`~/.local/share/Mod Tutor` | `%APPDATA%\\Mod Tutor` |",
+        f"| Settings (theme, recent projects) | `{hint['linux']}` | `{hint['windows']}` |",
         "| Projects (default) | `~/Documents/Mod Tutor` | `Documents\\Mod Tutor` |",
         "| Hand-built folder (optional copy) | `~/Documents/Mod Tutor/hand-built/<id>` | "
         "`Documents\\Mod Tutor\\hand-built\\<id>` |",
@@ -203,7 +267,7 @@ def build_markdown() -> str:
         "**Do I have to save before building?** No. Mod Tutor builds straight from the "
         "answers on screen. Saving the project is only for coming back to change it later.",
         "",
-        "**A caution (amber) came up. Can I still build?** Yes. Cautions are worth knowing "
+        "**An amber caution came up. Can I still build?** Yes. Cautions are worth knowing "
         "(for example, an older copy of your mod will be replaced); only a FAIL stops the "
         "build.",
         "",

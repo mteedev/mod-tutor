@@ -24,7 +24,7 @@ from modtutor.ui.stages import (ComingStage, IconsStage, NameItStage, PaintStage
                                 SkinStage,
                                 TruckStage,
                                 hex_to_rgb01, rule_text)  # noqa: F401 (re-exported for callers)
-from modtutor.ui.theme import THEMES, apply_theme, saved_theme, settings
+from modtutor.ui.theme import THEME_HELP, THEMES, apply_theme, saved_theme, settings
 
 APP_NAME = "Mod Tutor"
 DISCLAIMER = "Not an official SCS Software product."
@@ -136,6 +136,24 @@ class StartPage(QWidget):
             self.recent.addItem(item)
         self.recent_title.setVisible(bool(paths))
         self.recent.setVisible(bool(paths))
+
+
+def add_settings_menu(menubar, on_theme):
+    """The Settings menu. Every option carries a tooltip saying what it does;
+    tools/export_docs.py reads this same menu to write the Settings docs."""
+    menu = menubar.addMenu("&Settings")
+    theme_menu = menu.addMenu("Theme")
+    theme_menu.setToolTipsVisible(True)
+    group = QActionGroup(menu)
+    current = saved_theme()
+    for name in THEMES:
+        act = theme_menu.addAction(name.capitalize())
+        act.setCheckable(True)
+        act.setChecked(name == current)
+        act.setToolTip(THEME_HELP[name])
+        act.triggered.connect(lambda _=False, n=name: on_theme(n))
+        group.addAction(act)
+    return menu, group
 
 
 class MainWindow(QMainWindow):
@@ -367,17 +385,8 @@ class MainWindow(QMainWindow):
             if keys is not None:
                 act.setShortcut(keys)
             act.triggered.connect(lambda _=False, f=slot: f())
-        settings = self.menuBar().addMenu("&Settings")
-
-        theme_menu = settings.addMenu("Theme")
-        self.theme_actions = QActionGroup(self)
-        current = saved_theme()
-        for name in THEMES:
-            act = theme_menu.addAction(name.capitalize())
-            act.setCheckable(True)
-            act.setChecked(name == current)
-            act.triggered.connect(lambda _=False, n=name: self.set_theme(n))
-            self.theme_actions.addAction(act)
+        self.settings_menu, self.theme_actions = add_settings_menu(self.menuBar(),
+                                                                    self.set_theme)
 
     def _help_menu(self) -> None:
         from modtutor.ui.splash import ABOUT_HTML, GUIDE_HTML, show_text
@@ -386,7 +395,7 @@ class MainWindow(QMainWindow):
         guide.setShortcut(QKeySequence.HelpContents)
         guide.triggered.connect(lambda: show_text(self, "Getting started", GUIDE_HTML).exec())
         folder = help_menu.addAction("Open my Mod Tutor folder")
-        folder.setToolTip("Where your remembered mods, sticker shelf and settings live")
+        folder.setToolTip("Where your remembered mods and sticker shelf live")
         folder.triggered.connect(self.open_data_folder)
         help_menu.addSeparator()
         from modtutor.ui.desktop import appimage
